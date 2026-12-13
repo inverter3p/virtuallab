@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Circuit Drafter V1.09 - Effortless circuit schematics</title>
+    <title>Circuit Drafter V1.12 - Effortless circuit schematics</title>
     <!-- Google Material Icons -->
     <link
       href="https://fonts.googleapis.com/icon?family=Material+Icons"
@@ -1642,6 +1642,29 @@
       /* --- END: V1.03 remove duplicate original dropdown --- */
 
 
+      /* --- START: V1.12 tag style circles + dialog colour circles --- */
+      .tag-style-swatch {
+        width: 22px;
+        height: 22px;
+        border: 2.5px solid #111827;
+        border-radius: 999px;
+        cursor: pointer;
+        padding: 0;
+      }
+      .tag-style-swatch.active { outline: 2px solid #007bff; outline-offset: 2px; }
+      .qe-swatches { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
+      .qe-swatch { position: relative; display: inline-flex; cursor: pointer; }
+      .qe-swatch input { position: absolute; opacity: 0; width: 0; height: 0; }
+      .qe-swatch span {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 2.5px solid #c9d1db;
+        box-sizing: border-box;
+      }
+      .qe-swatch input:checked + span { outline: 2.5px solid #007bff; outline-offset: 2px; }
+      .qe-swatch input:focus-visible + span { outline: 2px dashed #007bff; outline-offset: 2px; }
+      /* --- END: V1.12 --- */
       /* --- START: V1.06 export dialog --- */
       #exportModal .modal-content { max-width: 620px; }
       .export-name-row { margin: 6px 0 12px 0; }
@@ -1689,7 +1712,7 @@
         class="logo"
       />
       <div>
-        <h1>Circuit Drafter (V1.09)</h1>
+        <h1>Circuit Drafter (V1.12)</h1>
         <p id="tagline">Effortless circuit schematics. Desktop + iPad touch editor. Compact modal edit on small screens.</p>
       </div>
     </div>
@@ -1765,6 +1788,13 @@
         <button class="tool-btn" id="tool-text" title="Text (T)">
           <i class="material-icons">text_fields</i>
         </button>
+        <div class="tool-dropdown">
+          <button class="tool-btn dropdown-trigger" data-symbol-icon="tag_in" title="In / Out tags (connections to an external circuit)"></button>
+          <div class="dropdown-content">
+            <button class="tool-btn" id="tool-tag_in" data-symbol-icon="tag_in" title="In tag: click where the wire should connect (the pointed end, on the right)."></button>
+            <button class="tool-btn" id="tool-tag_out" data-symbol-icon="tag_out" title="Out tag: click where the wire should connect (the pointed end, on the left)."></button>
+          </div>
+        </div>
       </div>
       <div class="divider"></div>
       <div class="tool-group">
@@ -2545,6 +2575,18 @@
 
     <script>
       /****************************************************************************
+      * Circuit Drafter - V1.12 (Date: 2026-12-13)
+       *   - Tags: six one-click styles (line/text colour + pale fill) shown as
+       *     colour circles. Edit dialog colours are circles, not dropdowns.
+       *   - circuitikz export uses the app's exact palette colours.
+      * Circuit Drafter - V1.11 (Date: 2026-12-13)
+       *   - Out tag points left (wire joins at the point on both tags).
+       *   - In / Out tags share one toolbar menu.
+       *   - Tag fill option: white or pale tints (blue/grey from blocks.typ).
+      * Circuit Drafter - V1.10 (Date: 2026-12-13)
+       *   - In / Out tags (off-page connectors) with the net name inside. Width
+       *     follows the text; the connection point stays fixed when editing.
+       *     Exported to SVG, circuitikz (text as LaTeX) and Typst (text as math).
       * Circuit Drafter - V1.09 (Date: 2026-12-13)
        *   - FWD, N-CH, P-CH, IGBT and OP-AMP toolbar buttons show symbol icons
        *     drawn from the same code as the canvas, instead of text.
@@ -3211,6 +3253,8 @@
         Object.entries(SYMBOL_LIBRARY).forEach(([type, sym]) => {
           componentData[type] = { width: sym.width, height: sym.height, terminals: sym.terminals };
         });
+        componentData.tag_in = { width: 60, height: 26, terminals: [{ x: 30, y: 0, dir: { x: 1, y: 0 } }] };
+        componentData.tag_out = { width: 60, height: 26, terminals: [{ x: -30, y: 0, dir: { x: -1, y: 0 } }] };
 
         const componentPrefixByType = {
           resistor: "R",
@@ -3386,6 +3430,10 @@
           if (component.showLabel === undefined) component.showLabel = true;
           if (component.showValue === undefined) component.showValue = false;
           const created = [];
+          if (isTagElement(component)) {
+            component.showLabel = false;
+            return created;
+          }
           const libSym = SYMBOL_LIBRARY[component.type];
           if (libSym && libSym.autoLabel === false && !options.labelText) {
             component.showLabel = false;
@@ -3734,6 +3782,10 @@ I_0, & 0\le t<T_1 \\
           if (el.type === "image") {
             return { width: el.width, height: el.height, scale: 1 };
           }
+          if (isTagElement(el)) {
+            const g = getTagGeometry(el);
+            return { width: g.w, height: g.h, scale: 1 };
+          }
           const defaultDims = componentData[el.type];
           if (!defaultDims) return { width: 0, height: 0, scale: 1 };
           const currentWidth = el && el.width ? el.width : defaultDims.width;
@@ -3919,9 +3971,9 @@ I_0, & 0\le t<T_1 \\
               <div class="inspector-row"><label>Y</label><input data-inspector="y" type="number" step="5" value="${Number(el.y).toFixed(0)}"></div>` : "";
           const rotationRow = (el.rotation !== undefined && el.type !== "wire" && el.type !== "path-wire" && el.type !== "text" && el.type !== "junction" && el.type !== "open_terminal") ? `
               <div class="inspector-row"><label>Rotation (°)</label><input data-inspector="rotation" type="number" min="0" max="360" step="15" value="${Number(el.rotation || 0)}"></div>` : "";
-          const textRows = (el.type === "text") ? `
+          const textRows = (el.type === "text" || isTagElement(el)) ? `
               <div class="inspector-row"><label>Text</label><textarea data-inspector="text">${escapeHtml(el.text || "")}</textarea></div>
-              <div class="inspector-row"><label>Italic</label><select data-inspector="isItalic"><option value="true" ${el.isItalic ? "selected" : ""}>Yes</option><option value="false" ${!el.isItalic ? "selected" : ""}>No</option></select></div>` : "";
+              <div class="inspector-row"><label>Italic</label><select data-inspector="isItalic"><option value="true" ${el.isItalic ? "selected" : ""}>Yes</option><option value="false" ${!el.isItalic ? "selected" : ""}>No</option></select></div>${isTagElement(el) ? `<div class="inspector-muted">${el.type === "tag_in" ? "In tag: connects at the pointed end." : "Out tag: connects at the flat end."} Supports V_{in}-style text.</div>` : ""}` : "";
           const pathRows = (el.type === "path-wire") ? `
               <div class="inspector-row"><label>Command</label><textarea data-inspector="commandStr">${escapeHtml(el.commandStr || "")}</textarea></div>
               <div class="inspector-actions"><button data-action="apply-path-command">Apply command</button></div>` : "";
@@ -3931,20 +3983,23 @@ I_0, & 0\le t<T_1 \\
           const imageRows = (el.type === "image" || el.type === "latex") && !el.latexSource ? `
               <div class="inspector-row"><label>Width</label><input data-inspector="width" type="number" step="5" value="${Math.round(el.width || 100)}"></div>
               <div class="inspector-row"><label>Height</label><input data-inspector="height" type="number" step="5" value="${Math.round(el.height || 60)}"></div>` : "";
+          const tagFillRow = isTagElement(el)
+            ? `<div class="inspector-row inspector-color-row"><label>Style</label>${tagStyleSwatchesHtml(getTagStyleKey(el))}</div>`
+            : "";
           const switchRows = el.type === "switch"
             ? `<div class="inspector-row"><label>Contact</label><select data-inspector="state"><option value="open" ${el.state !== "closed" ? "selected" : ""}>Open (off)</option><option value="closed" ${el.state === "closed" ? "selected" : ""}>Closed (on)</option></select></div>`
             : el.type === "spdtSwitch"
             ? `<div class="inspector-row"><label>Contact</label><select data-inspector="state"><option value="1" ${el.state !== 2 ? "selected" : ""}>Upper throw</option><option value="2" ${el.state === 2 ? "selected" : ""}>Lower throw</option></select></div>`
             : "";
-          const colorRows = isColorableElement(el) ? `
+          const colorRows = isColorableElement(el) && !isTagElement(el) ? `
               <div class="inspector-row inspector-color-row"><label>Color</label>${colorPaletteHtml(colorValue(el), el.type)}</div>` : "";
-          const transformRows = isTransformableInspectorElement(el) ? `
-              <div class="inspector-row"><label>Scale</label><input data-inspector="scalePercent" type="number" step="5" min="10" max="400" value="${getScalePercent(el)}" title="Scale percentage"></div>
+          const transformRows = isTransformableInspectorElement(el) ? `${isTagElement(el) ? "" : `
+              <div class="inspector-row"><label>Scale</label><input data-inspector="scalePercent" type="number" step="5" min="10" max="400" value="${getScalePercent(el)}" title="Scale percentage"></div>`}
               <div class="inspector-inline-checks">
                 <label class="inspector-checkrow inspector-compact-checkrow"><input data-inspector="flipH" type="checkbox" ${el.flipH ? "checked" : ""}> Flip H</label>
                 <label class="inspector-checkrow inspector-compact-checkrow"><input data-inspector="flipV" type="checkbox" ${el.flipV ? "checked" : ""}> Flip V</label>
               </div>` : "";
-          const annotationRows = isComponentElement(el) ? (() => {
+          const annotationRows = isComponentElement(el) && !isTagElement(el) ? (() => {
               const labelEl = getAssociatedText(el, "label");
               const valueEl = getAssociatedText(el, "value");
               const labelText = labelEl ? labelEl.text : "";
@@ -3970,6 +4025,7 @@ I_0, & 0\le t<T_1 \\
               ${rotationRow}
               ${switchRows}
               ${colorRows}
+              ${tagFillRow}
               ${transformRows}
               ${wireRows}
               ${pathRows}
@@ -4023,7 +4079,15 @@ I_0, & 0\le t<T_1 \\
           }
           if (key === "rotation") value = Math.max(0, Math.min(360, value));
           if (key === "isItalic") value = value === "true";
+          if (isTagElement(el) && (key === "text" || key === "isItalic")) {
+            if (key === "text") setTagText(el, value, undefined);
+            else setTagText(el, undefined, value);
+            if (commit) saveState();
+            redrawCanvas();
+            return;
+          }
           if (key === "state") value = el.type === "spdtSwitch" ? Number(value) : value;
+
           if (key === "showLabel" || key === "showValue") value = !!target.checked;
           if (key === "flipH" || key === "flipV") value = !!target.checked;
           if (key === "scalePercent") {
@@ -4059,9 +4123,28 @@ I_0, & 0\le t<T_1 \\
         if (inspectorPanel) {
           inspectorPanel.addEventListener("input", (e) => applyInspectorChange(e.target, { commit: false }));
           inspectorPanel.addEventListener("change", (e) => applyInspectorChange(e.target, { commit: true }));
+          // Keep focus where it is when a colour / style circle is pressed.
+          // Otherwise the text box loses focus first, the inspector is rebuilt
+          // under the pointer and the first click on the circle is lost.
+          inspectorPanel.addEventListener("mousedown", (e) => {
+            if (e.target && e.target.closest && e.target.closest("[data-tag-style], [data-color]")) e.preventDefault();
+          });
+          const blurInspectorField = () => {
+            const a = document.activeElement;
+            if (a && inspectorPanel.contains(a) && typeof a.blur === "function") a.blur();
+          };
           inspectorPanel.addEventListener("click", (e) => {
+            if (e.target && e.target.dataset && e.target.dataset.tagStyle && selectedElements.length > 0) {
+              const key = e.target.dataset.tagStyle;
+              blurInspectorField();
+              selectedElements.filter(isTagElement).forEach((el) => setTagStyle(el, key));
+              saveState();
+              redrawCanvas();
+              return;
+            }
             if (e.target && e.target.dataset && e.target.dataset.color && selectedElements.length > 0) {
               const colorName = e.target.dataset.color;
+              blurInspectorField();
               selectedElements.forEach((el) => setElementColor(el, colorName));
               saveState();
               redrawCanvas();
@@ -5468,6 +5551,144 @@ I_0, & 0\le t<T_1 \\
           });
         }
 
+        /* ===================================================================
+         * V1.10 In / Out tags (off-page connectors)
+         * -------------------------------------------------------------------
+         * A pentagon with the net name inside; the wire always joins at the
+         * pointed end:
+         *   tag_in  - point on the right:  [ IN >---  circuit
+         *   tag_out - point on the left:   circuit ---< OUT ]
+         * Width follows the text; editing the text keeps the connection point
+         * where it is and grows the tag away from it.
+         * =================================================================== */
+        const TAG_H = 26;
+        const TAG_PAD = 8;
+        const tagWidthCache = new Map();
+
+        // Six tag styles: one pick sets the line/text colour and a matching
+        // pale fill. Blue and grey fills are the light tints from blocks.typ
+        // (bd-light, bd-group).
+        const TAG_STYLES = {
+          plain: { label: "Plain (black on white)", ink: "black", fill: "#ffffff" },
+          blue: { label: "Blue", ink: "blue", fill: "#D7E3F0" },
+          grey: { label: "Grey (black on pale grey)", ink: "black", fill: "#ECEFF2" },
+          green: { label: "Green", ink: "green", fill: "#DCEFE0" },
+          orange: { label: "Orange", ink: "orange", fill: "#FBE9D6" },
+          red: { label: "Red", ink: "red", fill: "#F7DEDE" },
+        };
+        function getTagStyleKey(el) {
+          return TAG_STYLES[el.fillShade] ? el.fillShade : "plain";
+        }
+        function getTagFillCss(el) {
+          return TAG_STYLES[getTagStyleKey(el)].fill;
+        }
+        function setTagStyle(el, key) {
+          const st = TAG_STYLES[key] || TAG_STYLES.plain;
+          if (key === "plain" || !TAG_STYLES[key]) delete el.fillShade;
+          else el.fillShade = key;
+          setElementColor(el, st.ink);
+          lastTagStyle = TAG_STYLES[key] ? key : "plain";
+        }
+        function tagStyleSwatchesHtml(active) {
+          return `<div class="inspector-color-palette">${Object.entries(TAG_STYLES).map(([k, st]) =>
+            `<button type="button" class="tag-style-swatch ${active === k ? "active" : ""}" data-tag-style="${k}" title="${st.label}" style="background:${st.fill}; border-color:${colorToCss(st.ink)}"></button>`).join("")}</div>`;
+        }
+
+        function isTagElement(el) {
+          return !!el && (el.type === "tag_in" || el.type === "tag_out");
+        }
+
+        function getTagGeometry(el) {
+          const text = String(el.text ?? "");
+          const italic = el.isItalic ?? false;
+          const key = `${italic}|${text}`;
+          let tw = tagWidthCache.get(key);
+          if (tw === undefined) {
+            const savedFont = ctx.font;
+            tw = text.trim() ? measureRecursive(parseText(text), textFontSize, italic).width : 0;
+            ctx.font = savedFont;
+            tagWidthCache.set(key, tw);
+          }
+          const p = TAG_H / 2;
+          const w = Math.ceil(Math.max(40, tw + 2 * TAG_PAD + p) / 10) * 10;
+          return { w, h: TAG_H, p, tw };
+        }
+
+        function getTagLocalTerminal(el) {
+          const { w } = getTagGeometry(el);
+          return el.type === "tag_in"
+            ? { x: w / 2, y: 0, dir: { x: 1, y: 0 } }
+            : { x: -w / 2, y: 0, dir: { x: -1, y: 0 } };
+        }
+
+        // Centre of the rectangular part (where the text sits), in world coords.
+        // Text sits in the rectangular part, away from the point.
+        function getTagTextCentreLocalX(el) {
+          const { p } = getTagGeometry(el);
+          return el.type === "tag_in" ? -p / 2 : p / 2;
+        }
+
+        function getTagTextCentreWorld(el) {
+          const a = ((Number(el.rotation) || 0) * Math.PI) / 180;
+          const lx = getTagTextCentreLocalX(el);
+          return {
+            x: el.x + lx * Math.cos(a) * (el.flipH ? -1 : 1),
+            y: el.y + lx * Math.sin(a) * (el.flipV ? -1 : 1),
+          };
+        }
+
+        // Change text / italic while keeping the connection point fixed.
+        function setTagText(el, text, italic) {
+          const before = getAbsoluteTerminals(el)[0];
+          if (text !== undefined) el.text = String(text).replace(/\r?\n/g, " ");
+          if (italic !== undefined) el.isItalic = !!italic;
+          const after = getAbsoluteTerminals(el)[0];
+          if (before && after) {
+            el.x += before.x - after.x;
+            el.y += before.y - after.y;
+          }
+        }
+
+        function drawTag(el) {
+          const { w, h, p } = getTagGeometry(el);
+          const L = -w / 2, R = w / 2, T = -h / 2, B = h / 2;
+          const ink = ctx.strokeStyle;
+          ctx.beginPath();
+          if (el.type === "tag_in") {
+            ctx.moveTo(L, T);
+            ctx.lineTo(R - p, T);
+            ctx.lineTo(R, 0);
+            ctx.lineTo(R - p, B);
+            ctx.lineTo(L, B);
+          } else {
+            ctx.moveTo(R, T);
+            ctx.lineTo(L + p, T);
+            ctx.lineTo(L, 0);
+            ctx.lineTo(L + p, B);
+            ctx.lineTo(R, B);
+          }
+          ctx.closePath();
+          ctx.fillStyle = getTagFillCss(el);
+          ctx.fill();
+          ctx.strokeStyle = ink;
+          ctx.stroke();
+          const text = String(el.text ?? "");
+          if (ctx.__skipTagText || !text.trim()) return;
+          const italic = el.isItalic ?? false;
+          ctx.save();
+          ctx.translate(getTagTextCentreLocalX(el), 0);
+          // Keep the text upright and unmirrored whatever the tag's transform.
+          ctx.rotate((-(Number(el.rotation) || 0) * Math.PI) / 180);
+          ctx.scale(el.flipH ? -1 : 1, el.flipV ? -1 : 1);
+          ctx.fillStyle = ink;
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "left";
+          const chunks = parseText(text);
+          const m = measureRecursive(chunks, textFontSize, italic);
+          drawRecursive(chunks, -m.width / 2, -(m.ascent + m.descent) / 2 + m.ascent, textFontSize, italic);
+          ctx.restore();
+        }
+
         function strokeSvgPath(d) {
           if (typeof ctx.strokeSvgPathData === "function") ctx.strokeSvgPathData(d);
           else ctx.stroke(new Path2D(d));
@@ -5559,7 +5780,9 @@ I_0, & 0\le t<T_1 \\
           const savedCtx = ctx;
           ctx = rec;
           try {
-            drawElement({ type, x: 0, y: 0, rotation: 0, flipH: false, flipV: false });
+            const iconEl = { type, x: 0, y: 0, rotation: 0, flipH: false, flipV: false };
+            if (isTagElement(iconEl)) { iconEl.text = type === "tag_in" ? "IN" : "OUT"; iconEl.isItalic = false; }
+            drawElement(iconEl);
           } finally {
             ctx = savedCtx;
           }
@@ -5583,13 +5806,15 @@ I_0, & 0\le t<T_1 \\
           const body = rec.prims.map((p) => {
             if (p.kind === "path") {
               const d = segsToSvgD(p.segs);
+              if (p.fill !== undefined && normalizeCssColor(p.fill) === "#ffffff") return "";
               return p.fill !== undefined
                 ? `<path d="${d}" fill="#495057" stroke="none"/>`
                 : `<path d="${d}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
             }
             if (p.kind === "text") {
               const f = parseCanvasFont(p.font);
-              return `<text transform="matrix(${p.m.map((v) => fmtNum(v, 4)).join(" ")})" x="${p.x}" y="${p.y}" font-family="Georgia, serif" font-size="${f.size}" text-anchor="middle" dominant-baseline="central" stroke="none" style="fill:currentColor">${xmlEscape(p.text)}</text>`;
+              const anchor = p.align === "center" ? "middle" : "start";
+              return `<text transform="matrix(${p.m.map((v) => fmtNum(v, 4)).join(" ")})" x="${p.x}" y="${p.y}" font-family="Georgia, serif" font-size="${f.size}" font-style="${f.style}" text-anchor="${anchor}" dominant-baseline="central" stroke="none" style="fill:currentColor">${xmlEscape(p.text)}</text>`;
             }
             return "";
           }).join("");
@@ -5706,6 +5931,10 @@ I_0, & 0\le t<T_1 \\
                 break;
               case "open_terminal":
                 drawOpenTerminal();
+                break;
+              case "tag_in":
+              case "tag_out":
+                drawTag(el);
                 break;
               default:
                 if (SYMBOL_LIBRARY[el.type]) drawLibrarySymbol(el);
@@ -5879,15 +6108,34 @@ I_0, & 0\le t<T_1 \\
             };
             if (newEl.type === "switch") newEl.state = "open";
             if (newEl.type === "spdtSwitch") newEl.state = 1;
+            if (isTagElement(newEl)) {
+              newEl.text = newEl.type === "tag_in" ? "IN" : "OUT";
+              newEl.isItalic = false;
+              if (lastTagStyle !== "plain") setTagStyle(newEl, lastTagStyle);
+              // Put the tag's connection point where the user clicked.
+              const t = getAbsoluteTerminals(newEl)[0];
+              newEl.x += newEl.x - t.x;
+              newEl.y += newEl.y - t.y;
+            }
             circuitElements.push(newEl);
             const associatedTexts = createDefaultAssociatedTexts(newEl);
             if (associatedTexts.length) circuitElements.push(...associatedTexts);
             selectedTool = "select";
             selectedElements = [newEl];
             needsStateSave = true;
+            if (isTagElement(newEl)) focusTagTextSoon = true;
           }
           if (needsStateSave) saveState();
           redrawCanvas();
+          if (focusTagTextSoon) {
+            focusTagTextSoon = false;
+            // After the browser's own mousedown focus handling: put the cursor
+            // in the inspector's Text box so the net name can be typed at once.
+            setTimeout(() => {
+              const field = inspectorPanel && inspectorPanel.querySelector('[data-inspector="text"]');
+              if (field && field.offsetParent !== null) { field.focus(); field.select(); }
+            }, 0);
+          }
         }
 
         function updateHoveredWireSegment() {
@@ -6047,6 +6295,10 @@ I_0, & 0\le t<T_1 \\
         function getQuickEditFieldValue(form, name, fallback = "") {
           const el = form.querySelector(`[name="${name}"]`);
           if (!el) return fallback;
+          if (el.type === "radio") {
+            const checked = form.querySelector(`[name="${name}"]:checked`);
+            return checked ? checked.value : fallback;
+          }
           if (el.type === "checkbox") return el.checked;
           return el.value;
         }
@@ -6063,9 +6315,17 @@ I_0, & 0\le t<T_1 \\
           return `<label class="quick-edit-row"><span>${label}</span><select name="${name}">${options.map((opt) => `<option value="${escapeHtml(opt.value)}" ${String(value) === String(opt.value) ? "selected" : ""}>${escapeHtml(opt.label)}</option>`).join("")}</select></label>`;
         }
 
+        // Colour circles (radio buttons) for the edit dialog.
+        function quickEditSwatches(name, label, value, options) {
+          return `<div class="quick-edit-row full"><span>${label}</span><div class="qe-swatches">${options.map((o) =>
+            `<label class="qe-swatch" title="${escapeHtml(o.title)}"><input type="radio" name="${name}" value="${escapeHtml(o.value)}" ${String(value) === String(o.value) ? "checked" : ""}><span style="background:${o.bg}; border-color:${o.ring}"></span></label>`).join("")}</div></div>`;
+        }
+
         function quickEditColorSelect(value, type = "component") {
-          const names = allowedColorsForType(type).map((name) => ({ value: name, label: name }));
-          return quickEditSelect("color", "Color", value || "black", names);
+          const options = allowedColorsForType(type).map((n) => ({
+            value: n, title: n, bg: INSPECTOR_COLOR_MAP[n], ring: "#c9d1db",
+          }));
+          return quickEditSwatches("color", "Color", value || "black", options);
         }
 
         function quickEditCheckbox(name, label, checked) {
@@ -6073,9 +6333,9 @@ I_0, & 0\le t<T_1 \\
         }
 
         function buildQuickEditFormHtml(el) {
-          const isComponent = isComponentElement(el);
+          const isComponent = isComponentElement(el) && !isTagElement(el);
           const isTransformable = isTransformableInspectorElement(el);
-          const colorRows = isColorableElement(el) ? quickEditColorSelect(colorValue(el), el.type) : "";
+          const colorRows = isColorableElement(el) && !isTagElement(el) ? quickEditColorSelect(colorValue(el), el.type) : "";
           const xyRows = (el.x !== undefined && el.y !== undefined)
             ? quickEditInput("x", "X", Math.round(el.x || 0), "number", 'step="5"') + quickEditInput("y", "Y", Math.round(el.y || 0), "number", 'step="5"')
             : "";
@@ -6093,14 +6353,19 @@ I_0, & 0\le t<T_1 \\
                 { value: 2, label: "Lower throw" },
               ])
             : "";
-          const scaleRow = isTransformable
+          const tagFillRow = isTagElement(el)
+            ? quickEditSwatches("tagStyle", "Style", getTagStyleKey(el), Object.entries(TAG_STYLES).map(([k, st]) => ({
+                value: k, title: st.label, bg: st.fill, ring: colorToCss(st.ink),
+              })))
+            : "";
+          const scaleRow = isTransformable && !isTagElement(el)
             ? quickEditInput("scalePercent", "Scale %", getScalePercent(el), "number", 'min="10" max="400" step="5"')
             : "";
           const imageRows = (el.type === "image" || el.type === "latex") && !el.latexSource
             ? quickEditInput("width", "Width", Math.round(el.width || 100), "number", 'step="5"') + quickEditInput("height", "Height", Math.round(el.height || 60), "number", 'step="5"')
             : "";
-          const textRows = (el.type === "text")
-            ? quickEditTextarea("text", "Text", el.text || "") + `<div class="quick-edit-checks">${quickEditCheckbox("isItalic", "Italic", el.isItalic ?? true)}</div>`
+          const textRows = (el.type === "text" || isTagElement(el))
+            ? quickEditTextarea("text", "Text", el.text || "") + `<div class="quick-edit-checks">${quickEditCheckbox("isItalic", "Italic", el.isItalic ?? !isTagElement(el))}</div>`
             : "";
           const wireRows = (el.type === "wire")
             ? quickEditSelect("routing", "Routing", el.routing || "auto", [
@@ -6125,7 +6390,7 @@ I_0, & 0\le t<T_1 \\
             ${quickEditTextarea("annotationValue", "Value", valueEl ? valueEl.text : "", 'placeholder="e.g., 10 kΩ, 100 nF, V_{dc}"')}
           ` : (isTransformable ? `<div class="quick-edit-checks">${quickEditCheckbox("flipH", "Flip H", el.flipH === true)}${quickEditCheckbox("flipV", "Flip V", el.flipV === true)}</div>` : "");
 
-          return `<div class="quick-edit-grid">${switchRow}${xyRows}${rotationRow}${scaleRow}${imageRows}${colorRows}${wireRows}${pathRows}${textRows}${annotationRows}</div>`;
+          return `<div class="quick-edit-grid">${switchRow}${xyRows}${rotationRow}${scaleRow}${imageRows}${colorRows}${tagFillRow}${wireRows}${pathRows}${textRows}${annotationRows}</div>`;
         }
 
         function applyQuickEditForm(el, form) {
@@ -6160,6 +6425,12 @@ I_0, & 0\le t<T_1 \\
             el.state = el.type === "spdtSwitch" ? Number(st) : st;
           }
           if (form.querySelector('[name="color"]')) setElementColor(el, getQuickEditFieldValue(form, "color", colorValue(el)));
+          if (isTagElement(el) && form.querySelector('[name="tagStyle"]')) {
+            setTagStyle(el, getQuickEditFieldValue(form, "tagStyle", getTagStyleKey(el)));
+          }
+          if (isTagElement(el) && form.querySelector('[name="text"]')) {
+            setTagText(el, getQuickEditFieldValue(form, "text", el.text || ""), getQuickEditFieldValue(form, "isItalic", el.isItalic ?? false));
+          }
           if (el.type === "text" && form.querySelector('[name="text"]')) {
             el.text = evaluateExpressions(getQuickEditFieldValue(form, "text", el.text || ""));
             el.isItalic = getQuickEditFieldValue(form, "isItalic", el.isItalic ?? true);
@@ -6418,6 +6689,8 @@ I_0, & 0\le t<T_1 \\
         let pointerDownScreen = null;
         let lastTap = { time: 0, x: 0, y: 0 };
         let longPressTimer = null;
+        let focusTagTextSoon = false;
+        let lastTagStyle = "plain";
         let lastPointerType = "mouse";
 
         function clearLongPress() {
@@ -6803,7 +7076,8 @@ I_0, & 0\le t<T_1 \\
           // local point is rotated first and flipped second (M = S·R).
           // The old code flipped first, so flipped + rotated parts (e.g. a
           // Flip-H MOSFET at 90°) snapped wires to the wrong place.
-          return defaultData.terminals.map((t, terminalIndex) => {
+          const localTerminals = isTagElement(el) ? [getTagLocalTerminal(el)] : defaultData.terminals;
+          return localTerminals.map((t, terminalIndex) => {
             const scaledTermX = t.x * scale;
             const scaledTermY = t.y * scale;
             const rotatedX = (scaledTermX * cos - scaledTermY * sin) * flipScaleX;
@@ -9078,6 +9352,16 @@ I_0, & 0\le t<T_1 \\
           ctx = rec;
           try {
             circuitElements.forEach((el) => {
+              if (textAsLabels && isTagElement(el)) {
+                rec.__skipTagText = true;
+                drawElement(el);
+                rec.__skipTagText = false;
+                if (String(el.text ?? "").trim()) {
+                  const c = getTagTextCentreWorld(el);
+                  labels.push({ text: el.text, isItalic: el.isItalic ?? false, color: el.color, x: c.x, y: c.y });
+                }
+                return;
+              }
               if (textAsLabels && el.type === "text") {
                 if (isTextVisible(el) && String(el.text || "").trim()) labels.push(el);
                 return;
@@ -9160,16 +9444,18 @@ I_0, & 0\le t<T_1 \\
 
         function latexLabelForTikz(el) {
           let t = String(el.text || "")
-            .replace(/Ω/g, "\\Omega ")
-            .replace(/[μµ]/g, "\\mu ")
+            .replace(/Ω/g, "\\Omega{}")
+            .replace(/[μµ]/g, "\\mu{}")
             .replace(/°/g, "^{\\circ}")
-            .replace(/×/g, "\\times ")
-            .replace(/±/g, "\\pm ")
+            .replace(/×/g, "\\times{}")
+            .replace(/±/g, "\\pm{}")
             .replace(/%/g, "\\%")
             .replace(/#/g, "\\#");
           const italic = el.isItalic ?? true;
           return t.split(/\n/).map((line) => {
-            const body = line.trim();
+            // Math mode drops spaces; keep the ones the user typed between
+            // words ("PWM to driver"), but not after a command name.
+            const body = line.trim().replace(/(\\[A-Za-z]+)\s+/g, "$1{}").replace(/\s+/g, "\\ ");
             if (!body) return "";
             return italic ? `$${body}$` : `$\\mathrm{${body}}$`;
           }).filter(Boolean).join("\\\\");
@@ -9179,7 +9465,15 @@ I_0, & 0\le t<T_1 \\
           const S = 1 / 40; // cm per canvas px (20 px grid = 0.5 cm)
           const P = (p) => `(${fmtNum(p.x * S)},${fmtNum(-p.y * S)})`;
           const lines = [];
-          const colorOf = (el) => (el.color && el.color !== "black" ? el.color : null);
+          // Palette colours exported with the app's exact hex values.
+          const colorOf = (el) => {
+            if (!el.color || el.color === "black") return null;
+            const hex = INSPECTOR_COLOR_MAP[el.color];
+            if (!hex) return el.color;
+            const name = `cd${el.color}`;
+            tikzColors.set(name, hex.slice(1).toUpperCase());
+            return name;
+          };
           const drawOpt = (el, extra = []) => {
             const o = [...extra];
             const c = colorOf(el);
@@ -9253,6 +9547,7 @@ I_0, & 0\le t<T_1 \\
           };
           let nodeCount = 0;
           const skipped = [];
+          const tikzColors = new Map();
 
           circuitElements.forEach((el) => {
             const T = isComponentElement(el) ? getAbsoluteTerminals(el) : [];
@@ -9318,11 +9613,12 @@ I_0, & 0\le t<T_1 \\
             } else if (el.type === "wire") {
               const path = getWirePath(el);
               if (path.length > 1) lines.push(`  \\draw${drawOpt(el)} ${path.map(P).join(" -- ")};`);
-            } else if (el.type === "path-wire" || el.type === "arrow_marker" || SYMBOL_LIBRARY[el.type]) {
+            } else if (el.type === "path-wire" || el.type === "arrow_marker" || SYMBOL_LIBRARY[el.type] || isTagElement(el)) {
               // Free-form geometry, and library symbols that have no exact
               // circuitikz twin: replay the drawing and write plain TikZ
               // paths, so the figure matches the app symbol exactly.
               const rec = new VectorRecorder();
+              if (isTagElement(el)) rec.__skipTagText = true;
               const savedCtx = ctx;
               ctx = rec;
               try { drawElement(el); } finally { ctx = savedCtx; }
@@ -9336,9 +9632,25 @@ I_0, & 0\le t<T_1 \\
                   else if (s[0] === "C") parts.push(` .. controls (${fmtNum(s[1] * S)},${fmtNum(-s[2] * S)}) and (${fmtNum(s[3] * S)},${fmtNum(-s[4] * S)}) .. (${fmtNum(s[5] * S)},${fmtNum(-s[6] * S)})`);
                   else if (s[0] === "Z") parts.push(" -- cycle");
                 });
-                const c = colorOf(el);
+                // Fills keep their own colour when it is white (tag body);
+                // otherwise they follow the element colour like the strokes.
+                let c = colorOf(el);
+                if (p.fill !== undefined && isTagElement(el)) {
+                  const hex = normalizeCssColor(p.fill);
+                  if (hex === "#ffffff") c = "white";
+                  else {
+                    const name = `tagfill${hex.slice(1).toUpperCase()}`;
+                    tikzColors.set(name, hex.slice(1).toUpperCase());
+                    c = name;
+                  }
+                }
                 lines.push(`  \\${p.fill !== undefined ? "fill" : "draw"}${c ? `[${c}]` : ""} ${parts.join("")};`);
               });
+              if (isTagElement(el) && String(el.text ?? "").trim()) {
+                const tc = getTagTextCentreWorld(el);
+                const c = colorOf(el);
+                lines.push(`  \\node${c ? `[${c}]` : ""} at ${P(tc)} {${latexLabelForTikz({ text: el.text, isItalic: el.isItalic ?? false })}};`);
+              }
               rec.prims.forEach((p) => {
                 if (p.kind !== "text") return;
                 const ax = p.m[0] * p.x + p.m[2] * p.y + p.m[4];
@@ -9378,6 +9690,7 @@ I_0, & 0\le t<T_1 \\
             "\\documentclass[border=4pt]{standalone}",
             "\\usepackage{amsmath}",
             "\\usepackage[american, cute inductors]{circuitikz}",
+            ...[...tikzColors].map(([name, hex]) => `\\definecolor{${name}}{HTML}{${hex}}`),
             "\\begin{document}",
             "\\begin{circuitikz}[line cap=round, line join=round]",
             ...lines,
