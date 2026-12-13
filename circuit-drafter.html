@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Circuit Drafter V1.05 - Effortless circuit schematics</title>
+    <title>Circuit Drafter V1.09 - Effortless circuit schematics</title>
     <!-- Google Material Icons -->
     <link
       href="https://fonts.googleapis.com/icon?family=Material+Icons"
@@ -1084,7 +1084,7 @@
         pointer-events: auto !important;
       }
 
-      @media (max-width: 900px), (max-height: 760px) {
+      @media (max-width: 900px), (max-height: 560px) {
         html, body {
           width: 100%;
           height: 100%;
@@ -1446,7 +1446,7 @@
 
 
       /* --- START: V1.01 compact modal + touch toolbar patch --- */
-      @media (max-width: 900px), (max-height: 760px), ((hover: none) and (pointer: coarse)) {
+      @media (max-width: 900px), (max-height: 560px), ((hover: none) and (pointer: coarse)) {
         #editor-shell {
           grid-template-columns: minmax(0, 1fr) !important;
           grid-template-rows: minmax(0, 1fr) !important;
@@ -1641,6 +1641,44 @@
       }
       /* --- END: V1.03 remove duplicate original dropdown --- */
 
+
+      /* --- START: V1.06 export dialog --- */
+      #exportModal .modal-content { max-width: 620px; }
+      .export-name-row { margin: 6px 0 12px 0; }
+      .export-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 8px;
+      }
+      .export-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        text-align: left;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 10px;
+        background: #fff;
+        cursor: pointer;
+        font: inherit;
+        color: #343a40;
+      }
+      .export-card:hover { border-color: #007bff; background: #f5f9ff; }
+      .export-card strong { font-size: 0.95rem; }
+      .export-card span { font-size: 0.78rem; color: #6c757d; line-height: 1.3; }
+      .export-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        align-items: center;
+        margin-top: 12px;
+        font-size: 0.88rem;
+        color: #495057;
+      }
+      .export-options input[type="number"] { width: 56px; margin-left: 6px; padding: 4px; }
+      #export-status { min-height: 1.2em; margin-top: 8px; font-size: 0.85rem; color: #2f6f3e; }
+      /* --- END: V1.06 export dialog --- */
 </style>
   </head>
   <body>
@@ -1651,7 +1689,7 @@
         class="logo"
       />
       <div>
-        <h1>Circuit Drafter (V1.05 Touch)</h1>
+        <h1>Circuit Drafter (V1.09)</h1>
         <p id="tagline">Effortless circuit schematics. Desktop + iPad touch editor. Compact modal edit on small screens.</p>
       </div>
     </div>
@@ -1837,6 +1875,8 @@
                 </g>
               </svg>
             </button>
+            <button class="tool-btn" id="tool-ecap" data-library-symbol="ecap"></button>
+            <button class="tool-btn" id="tool-transformer" data-library-symbol="transformer"></button>
           </div>
         </div>
         <!-- END: RLC Dropdown -->
@@ -1911,14 +1951,10 @@
                 />
               </svg>
             </button>
-            <button
-              class="tool-btn"
-              id="tool-fwd"
-              title="FWD"
-              style="font-size: 14px; font-weight: bold"
-            >
-              FWD
-            </button>
+            <button class="tool-btn" id="tool-fwd" data-symbol-icon="fwd" title="Freewheeling diode (FWD)"></button>
+            <button class="tool-btn" id="tool-schottky" data-library-symbol="schottky"></button>
+            <button class="tool-btn" id="tool-thyristor" data-library-symbol="thyristor"></button>
+            <button class="tool-btn" id="tool-triac" data-library-symbol="triac"></button>
           </div>
         </div>
         <!-- START: Transistors Dropdown -->
@@ -1967,38 +2003,13 @@
                 <path fill="#495057" d="M-10 -5 L0 -5 L -3 -12 z" />
               </svg>
             </button>
-            <button
-              class="tool-btn"
-              id="tool-nfet"
-              title="N-CH"
-              style="font-size: 12px; font-weight: bold"
-            >
-              N-CH
-            </button>
-            <button
-              class="tool-btn"
-              id="tool-pfet"
-              title="N-CH"
-              style="font-size: 12px; font-weight: bold"
-            >
-              P-CH
-            </button>
-            <button
-              class="tool-btn"
-              id="tool-igbt"
-              title="IGBT"
-              style="font-size: 14px; font-weight: bold"
-            >
-              IGBT
-            </button>
-            <button
-              class="tool-btn"
-              id="tool-opamp"
-              title="OPAMP"
-              style="font-size: 14px; font-weight: bold"
-            >
-              OP-AMP
-            </button>
+            <button class="tool-btn" id="tool-nfet" data-symbol-icon="nfet" title="N-channel MOSFET"></button>
+            <button class="tool-btn" id="tool-pfet" data-symbol-icon="pfet" title="P-channel MOSFET"></button>
+            <button class="tool-btn" id="tool-igbt" data-symbol-icon="igbt" title="IGBT"></button>
+            <button class="tool-btn" id="tool-opamp" data-symbol-icon="opamp" title="Op-amp"></button>
+            <button class="tool-btn" id="tool-nfet_d" data-library-symbol="nfet_d"></button>
+            <button class="tool-btn" id="tool-igbt_d" data-library-symbol="igbt_d"></button>
+            <button class="tool-btn" id="tool-optocoupler" data-library-symbol="optocoupler"></button>
           </div>
         </div>
         <!-- END: Switches & Transistors Dropdown -->
@@ -2097,6 +2108,10 @@
                 ></path>
               </svg>
             </button>
+            <button class="tool-btn" id="tool-motor" data-library-symbol="motor"></button>
+            <button class="tool-btn" id="tool-motor3" data-library-symbol="motor3"></button>
+            <button class="tool-btn" id="tool-ammeter" data-library-symbol="ammeter"></button>
+            <button class="tool-btn" id="tool-voltmeter" data-library-symbol="voltmeter"></button>
           </div>
         </div>
       </div>
@@ -2219,7 +2234,7 @@
           <button
             class="action-btn"
             id="saveExportBtn"
-            title="Save or Export... (Ctrl+S)"
+            title="Save / Export: JSON, SVG, circuitikz, Typst, PNG (Ctrl+S)"
           >
             <i class="material-icons">save_alt</i>
           </button>
@@ -2288,7 +2303,8 @@
         <h3>Bulk Add Components</h3>
         <p>
           Valid names: R, L, C, D, ZD, LED, SW, SPDT, Vdc, Vac, Idc, DVS, DCS,
-          GND, Batt, IGBT, NPN, PNP, NFET,PFET, OPAMP.
+          GND, Batt, IGBT, NPN, PNP, NFET, PFET, OPAMP, NFETD, IGBTD, SD, SCR,
+          TRIAC, CE, XFMR, OPTO, MOTOR, M3, AM, VM.
         </p>
         <div class="modal-table-container">
           <table id="bulk-input-table">
@@ -2446,7 +2462,7 @@
         <span class="modal-close" id="quickEditModalClose">&times;</span>
         <h3 id="quickEditModalTitle">Edit Object</h3>
         <div class="quick-edit-help">
-          Compact mode hides the inspector. Double-tap or double-click an object to edit it here.
+          Compact mode hides the inspector. Press and hold (or double-tap) an object to edit it here. Double-tap a switch to flip its contact.
         </div>
         <form id="quickEditForm"></form>
         <div class="modal-actions">
@@ -2489,8 +2505,73 @@
     </div>
     <!-- END: LaTeX Equation Modal -->
 
+    <!-- START: Save / Export Modal (V1.06) -->
+    <div id="exportModal" class="modal-overlay">
+      <div class="modal-content">
+        <span class="modal-close" id="exportModalClose">&times;</span>
+        <h3>Save / Export</h3>
+        <label class="quick-edit-row full export-name-row">
+          <span>File name</span>
+          <input id="export-filename" type="text" value="circuit" spellcheck="false" />
+        </label>
+        <div class="export-grid">
+          <button type="button" class="export-card" data-export="json">
+            <strong>Project</strong><span>.json, re-open and edit later</span>
+          </button>
+          <button type="button" class="export-card" data-export="svg">
+            <strong>SVG</strong><span>Vector image for slides, Word, Inkscape or Typst <code>image()</code></span>
+          </button>
+          <button type="button" class="export-card" data-export="tex">
+            <strong>circuitikz</strong><span>.tex with real circuitikz symbols, labels as LaTeX</span>
+          </button>
+          <button type="button" class="export-card" data-export="typ">
+            <strong>Typst</strong><span>.typ native drawing, labels as Typst math</span>
+          </button>
+          <button type="button" class="export-card" data-export="png">
+            <strong>PNG</strong><span>Bitmap at the scale below</span>
+          </button>
+        </div>
+        <div class="export-options">
+          <label>PNG scale <input id="export-png-scale" type="number" min="1" max="8" step="1" value="3" /></label>
+          <label><input id="export-transparent" type="checkbox" /> Transparent background (PNG, SVG)</label>
+        </div>
+        <div id="export-status" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button id="export-close-btn" class="modal-button secondary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+    <!-- END: Save / Export Modal -->
+
     <script>
       /****************************************************************************
+      * Circuit Drafter - V1.09 (Date: 2026-12-13)
+       *   - FWD, N-CH, P-CH, IGBT and OP-AMP toolbar buttons show symbol icons
+       *     drawn from the same code as the canvas, instead of text.
+      * Circuit Drafter - V1.08 (Date: 2026-12-13)
+       *   - TRIAC triangles now the same size as the diode triangle.
+       *   - Body / anti-parallel diode and Schottky hooks matched to tbparts.typ
+       *     (smaller diode, junction dots, hook orientation).
+       *   - Switch contact (open/closed, SPDT upper/lower) selectable in the
+       *     inspector and the edit dialog; double-click / double-tap toggles it
+       *     in every layout again. Touch: press and hold to open the edit dialog.
+      * Circuit Drafter - V1.07 (Date: 2026-12-13)
+       *   - Data-driven symbol library (SYMBOL_LIBRARY) with textbook power-
+       *     electronics symbols: N-MOSFET with body diode, IGBT with anti-
+       *     parallel diode, Schottky, thyristor, TRIAC, electrolytic capacitor,
+       *     transformer (looped windings + dots), optocoupler, DC and 3-phase
+       *     motor, ammeter, voltmeter. Toolbar icons are drawn from the same data.
+      * Circuit Drafter - V1.06 (Date: 2026-12-13)
+       *   - Fixed flipped + rotated parts snapping wires to the wrong pins
+       *     (terminal maths now matches the drawing transform).
+       *   - Wires re-route cleanly when an attached part moves or rotates.
+       *   - Junction dots follow moved parts and mark T-junctions.
+       *   - Rotation field restored in the desktop inspector; all text colours work.
+       *   - New images/equations appear in the middle of the current view.
+       *   - Inspector stays visible on short laptop screens (compact mode
+       *     now starts below 560 px tall instead of 760 px).
+       *   - New Save/Export dialog: Project, SVG, circuitikz (.tex), Typst (.typ),
+       *     PNG with scale and transparent background.
       * Circuit Drafter - V1.05 Touch (Date: 2026-09-21)
        * Changes since V1.03:
        *   - Replaced the unavailable CodeCogs equation service with local
@@ -2900,6 +2981,237 @@
           arrow_marker: { width: 16, height: 10, terminals: [] },
         };
 
+        /* ===================================================================
+         * V1.07 data-driven symbol library
+         * -------------------------------------------------------------------
+         * Each symbol is plain data in the part's local frame (canvas px,
+         * x right, y down, 20 px grid), drawn by one shared renderer so the
+         * canvas, SVG, Typst and TikZ outputs stay identical. Parts:
+         *   { d: "<svg path>" }            stroked line work (1.5 px like
+         *                                  the built-in symbols)
+         *   { d: "...", fill: true }       solid fill (diode triangles,
+         *                                  arrowheads) in the line colour
+         *   { circle: [x, y, r] }          stroked circle
+         *   { dot: [x, y, r] }             filled dot (winding polarity)
+         *   { coil: [x, y, rotDeg, len, mirror] }
+         *                                  the looped inductor coil from
+         *                                  drawInductor(), reused unchanged
+         *   { text: "M", at: [x, y], size } upright text, stays readable when
+         *                                  the part is rotated or flipped
+         *   base: "nfet" | "igbt"          draw a built-in symbol first
+         * Style rules: textbook (Mohan / Rashid) power-electronics symbols;
+         * anti-parallel and body diodes sit to the right of the switch with
+         * the cathode toward the drain / collector; triangles are filled.
+         * =================================================================== */
+
+        const INDUCTOR_COIL_PATHS = [
+          "m 219.95536,449.39345 c -1.70702,-1.35573 -4.87183,-1.13729 -7.47037,0.0774 -2.93691,1.3729 -6.23449,5.09529 -5.27517,6.50738",
+          "m 219.95536,449.39345 c 1.35573,1.70702 1.13729,4.87183 -0.0774,7.47037 -1.3729,2.93691 -5.09529,6.23449 -6.50738,5.27517",
+          "m 213.7946,443.23269 c 1.35573,1.70702 1.13729,4.87183 -0.0774,7.47037 -1.3729,2.93691 -5.09529,6.23449 -6.50738,5.27517",
+          "m 226.11612,455.55421 c -1.70702,-1.35573 -4.87183,-1.13729 -7.47037,0.0774 -2.93691,1.3729 -6.23449,5.09529 -5.27517,6.50738",
+          "m 226.11612,455.55421 c 1.35573,1.70702 1.13729,4.87183 -0.0774,7.47037 -1.3729,2.93691 -5.09529,6.23449 -6.50738,5.27517",
+          "m 232.27688,461.71497 c -1.70702,-1.35573 -4.87183,-1.13729 -7.47037,0.0774 -2.93691,1.3729 -6.23449,5.09529 -5.27517,6.50738",
+          "m 232.27688,461.71497 c 1.63452,1.48399 0.9202,6.50391 -1.11912,9.36441",
+          "m 213.7946,443.23269 c -1.48399,-1.63452 -6.50391,-0.9202 -9.36441,1.11912",
+        ];
+
+        // Filled arrowhead with the same 2π/7 opening as drawArrowhead().
+        function arrowheadPath(fromX, fromY, toX, toY, len) {
+          const a = Math.atan2(toY - fromY, toX - fromX);
+          const w = Math.PI / 7;
+          const p1 = [toX - len * Math.cos(a - w), toY - len * Math.sin(a - w)];
+          const p2 = [toX - len * Math.cos(a + w), toY - len * Math.sin(a + w)];
+          return `M${toX},${toY} L${p1[0].toFixed(2)},${p1[1].toFixed(2)} L${p2[0].toFixed(2)},${p2[1].toFixed(2)} Z`;
+        }
+        // Vertical diode, cathode up: bar at yBar, triangle below it.
+        function verticalDiodeParts(x, yBar, half = 6, h = 10) {
+          return [
+            { d: `M${x - half},${yBar} H${x + half}` },
+            { d: `M${x},${yBar} L${x - half},${yBar + h} H${x + half} Z`, fill: true },
+          ];
+        }
+
+        const SYMBOL_LIBRARY = {
+          nfet_d: {
+            name: "N-MOSFET with body diode", short: "NFETD", prefix: "Q", base: "nfet",
+            width: 120, height: 100,
+            terminals: [
+              { x: 30, y: -50, dir: { x: 0, y: -1 } },
+              { x: 30, y: 50, dir: { x: 0, y: 1 } },
+              { x: -30, y: 20, dir: { x: -1, y: 0 } },
+            ],
+            parts: [
+              { d: "M30,-34 H50 V34 H30" },
+              ...verticalDiodeParts(50, -5),
+              { dot: [30, -34, 2] },
+              { dot: [30, 34, 2] },
+            ],
+            tikz: { tripole: "nfet", bodyDiode: true },
+          },
+          igbt_d: {
+            name: "IGBT with anti-parallel diode", short: "IGBTD", prefix: "Q", base: "igbt",
+            width: 120, height: 100,
+            terminals: [
+              { x: 30, y: -50, dir: { x: 0, y: -1 } },
+              { x: 30, y: 50, dir: { x: 0, y: 1 } },
+              { x: -30, y: 10, dir: { x: -1, y: 0 } },
+            ],
+            parts: [
+              { d: "M30,-34 H50 V34 H30" },
+              ...verticalDiodeParts(50, -5),
+              { dot: [30, -34, 2] },
+              { dot: [30, 34, 2] },
+            ],
+            tikz: { tripole: "igbt", bodyDiode: true },
+          },
+          schottky: {
+            name: "Schottky diode", short: "SD", prefix: "D",
+            width: 60, height: 30,
+            terminals: [{ x: -30, y: 0 }, { x: 30, y: 0 }],
+            parts: [
+              { d: "M-30,0 H-10 M10,0 H30" },
+              { d: "M-10,-11 L10,0 L-10,11 Z", fill: true },
+              { d: "M5,-7 V-11 H10 V11 H15 V7" },
+            ],
+            tikz: { bipole: "sD*" },
+          },
+          thyristor: {
+            name: "Thyristor (SCR)", short: "SCR", prefix: "T",
+            width: 60, height: 60,
+            terminals: [
+              { x: -30, y: 0, dir: { x: -1, y: 0 } },
+              { x: 30, y: 0, dir: { x: 1, y: 0 } },
+              { x: 20, y: 30, dir: { x: 0, y: 1 } },
+            ],
+            parts: [
+              { d: "M-30,0 H-10 M10,0 H30" },
+              { d: "M-10,-11 L10,0 L-10,11 Z", fill: true },
+              { d: "M10,-11 V11" },
+              { d: "M10,6 L20,16 V30" },
+            ],
+          },
+          triac: {
+            // Two anti-parallel triangles, each the same 20 x 22 px as the
+            // diode triangle in drawDiode(), stacked between MT2 and MT1.
+            name: "TRIAC", short: "TRIAC", prefix: "T",
+            width: 60, height: 80,
+            terminals: [
+              { x: -30, y: 0, dir: { x: -1, y: 0 } },
+              { x: 30, y: 0, dir: { x: 1, y: 0 } },
+              { x: 20, y: 40, dir: { x: 0, y: 1 } },
+            ],
+            parts: [
+              { d: "M-30,0 H-10 M10,0 H30" },
+              { d: "M-10,-22 V22 M10,-22 V22" },
+              { d: "M-10,-22 L10,-11 L-10,0 Z", fill: true },
+              { d: "M10,0 L-10,11 L10,22 Z", fill: true },
+              { d: "M10,22 L20,32 V40" },
+            ],
+          },
+          ecap: {
+            name: "Electrolytic capacitor", short: "CE", prefix: "C",
+            width: 80, height: 30,
+            terminals: [{ x: -40, y: 0 }, { x: 40, y: 0 }],
+            parts: [
+              { d: "M-40,0 H-5 M-5,-14 V14" },
+              { d: "M8,-14 Q2,0 8,14" },
+              { d: "M5,0 H40" },
+              { d: "M-17,-15 H-10 M-13.5,-18.5 V-11.5" },
+            ],
+          },
+          transformer: {
+            name: "Transformer (dot convention)", short: "XFMR", prefix: "Tr",
+            width: 80, height: 60, labelAxis: "h",
+            terminals: [
+              { x: -40, y: -30, dir: { x: -1, y: 0 } },
+              { x: -40, y: 30, dir: { x: -1, y: 0 } },
+              { x: 40, y: -30, dir: { x: 1, y: 0 } },
+              { x: 40, y: 30, dir: { x: 1, y: 0 } },
+            ],
+            parts: [
+              { coil: [-14, 0, 90, 42, false] },
+              { coil: [14, 0, 90, 42, true] },
+              { d: "M-14,-21 V-30 H-40 M-14,21 V30 H-40" },
+              { d: "M14,-21 V-30 H40 M14,21 V30 H40" },
+              { d: "M-2.5,-26 V26 M2.5,-26 V26" },
+              { dot: [-23, -22, 2.6] },
+              { dot: [23, -22, 2.6] },
+            ],
+          },
+          optocoupler: {
+            name: "Optocoupler", short: "OPTO", prefix: "U",
+            width: 120, height: 90, labelAxis: "h",
+            terminals: [
+              { x: -60, y: -30, dir: { x: -1, y: 0 } },
+              { x: -60, y: 30, dir: { x: -1, y: 0 } },
+              { x: 60, y: -30, dir: { x: 1, y: 0 } },
+              { x: 60, y: 30, dir: { x: 1, y: 0 } },
+            ],
+            parts: [
+              { d: "M-45,-42 H45 V42 H-45 Z" },
+              { d: "M-60,-30 H-25 V-7 M-25,5 V30 H-60" },
+              { d: "M-32,-7 H-18 L-25,5 Z", fill: true },
+              { d: "M-32,5 H-18" },
+              { d: "M-12,-6 H1 M-12,6 H1" },
+              { d: arrowheadPath(-12, -6, 4, -6, 8), fill: true },
+              { d: arrowheadPath(-12, 6, 4, 6, 8), fill: true },
+              { d: "M15,-14 V14 M16,-14 V14" },
+              { d: "M16,-7 L32,-18 V-30 H60" },
+              { d: "M16,7 L32,18 V30 H60" },
+              { d: arrowheadPath(16, 7, 32, 18, 9), fill: true },
+            ],
+          },
+          motor: {
+            name: "Motor (DC)", short: "MOTOR", prefix: "M",
+            width: 40, height: 60,
+            terminals: [{ x: 0, y: -30 }, { x: 0, y: 30 }],
+            parts: [
+              { d: "M0,-30 V-16 M0,16 V30" },
+              { circle: [0, 0, 16] },
+              { text: "M", at: [0, 0.5], size: 15 },
+            ],
+          },
+          motor3: {
+            name: "Motor (3-phase)", short: "M3", prefix: "M",
+            width: 60, height: 80, labelAxis: "h",
+            terminals: [
+              { x: -15, y: -40, dir: { x: 0, y: -1 } },
+              { x: 0, y: -40, dir: { x: 0, y: -1 } },
+              { x: 15, y: -40, dir: { x: 0, y: -1 } },
+            ],
+            parts: [
+              { d: "M-15,-40 V-14.73 M0,-40 V-20 M15,-40 V-14.73" },
+              { circle: [0, 4, 24] },
+              { text: "M", at: [0, -1], size: 15 },
+              { text: "3~", at: [0, 15], size: 11 },
+            ],
+          },
+          ammeter: {
+            name: "Ammeter", short: "AM", prefix: "A", autoLabel: false,
+            width: 40, height: 60,
+            terminals: [{ x: 0, y: -30 }, { x: 0, y: 30 }],
+            parts: [
+              { d: "M0,-30 V-16 M0,16 V30" },
+              { circle: [0, 0, 16] },
+              { text: "A", at: [0, 0.5], size: 15 },
+            ],
+          },
+          voltmeter: {
+            name: "Voltmeter", short: "VM", prefix: "VM", autoLabel: false,
+            width: 40, height: 60,
+            terminals: [{ x: 0, y: -30 }, { x: 0, y: 30 }],
+            parts: [
+              { d: "M0,-30 V-16 M0,16 V30" },
+              { circle: [0, 0, 16] },
+              { text: "V", at: [0, 0.5], size: 15 },
+            ],
+          },
+        };
+
+        Object.entries(SYMBOL_LIBRARY).forEach(([type, sym]) => {
+          componentData[type] = { width: sym.width, height: sym.height, terminals: sym.terminals };
+        });
+
         const componentPrefixByType = {
           resistor: "R",
           capacitor: "C",
@@ -2924,6 +3236,11 @@
           battery: "BATT",
           gnd: "GND",
         };
+        Object.entries(SYMBOL_LIBRARY).forEach(([type, sym]) => {
+          componentPrefixByType[type] = sym.prefix;
+          shortNameToType[sym.short] = type;
+          shortNameToTypeCI[sym.short.toUpperCase()] = type;
+        });
 
         function isComponentElement(el) {
           return !!(
@@ -2993,7 +3310,8 @@
           const terminals = getAbsoluteTerminals(component);
           let axisX = 1;
           let axisY = 0;
-          if (terminals.length >= 2) {
+          const libAxis = SYMBOL_LIBRARY[component.type] && SYMBOL_LIBRARY[component.type].labelAxis;
+          if (terminals.length >= 2 && !libAxis) {
             const a = terminals[0];
             const b = terminals[terminals.length - 1];
             const mag = Math.hypot(b.x - a.x, b.y - a.y) || 1;
@@ -3068,6 +3386,11 @@
           if (component.showLabel === undefined) component.showLabel = true;
           if (component.showValue === undefined) component.showValue = false;
           const created = [];
+          const libSym = SYMBOL_LIBRARY[component.type];
+          if (libSym && libSym.autoLabel === false && !options.labelText) {
+            component.showLabel = false;
+            return created;
+          }
           const labelText = options.labelText || allocateComponentLabel(component.type);
           if (labelText) {
             const labelEl = makeAssociatedTextForComponent(component, "label", labelText);
@@ -3300,8 +3623,8 @@ I_0, & 0\le t<T_1 \\
             const newImage = {
               id: nextId++,
               type: "image",
-              x: snapToGrid(getViewWidth() / 2),
-              y: snapToGrid(getViewHeight() / 2),
+              x: snapToGrid(getViewCenterWorld().x),
+              y: snapToGrid(getViewCenterWorld().y),
               width: naturalWidth,
               height: naturalHeight,
               img,
@@ -3594,7 +3917,7 @@ I_0, & 0\le t<T_1 \\
           const xyRows = (el.x !== undefined && el.y !== undefined) ? `
               <div class="inspector-row"><label>X</label><input data-inspector="x" type="number" step="5" value="${Number(el.x).toFixed(0)}"></div>
               <div class="inspector-row"><label>Y</label><input data-inspector="y" type="number" step="5" value="${Number(el.y).toFixed(0)}"></div>` : "";
-          const rotationRow = (el.rotation !== undefined && el.type !== "wire" && el.type !== "path-wire") ? `
+          const rotationRow = (el.rotation !== undefined && el.type !== "wire" && el.type !== "path-wire" && el.type !== "text" && el.type !== "junction" && el.type !== "open_terminal") ? `
               <div class="inspector-row"><label>Rotation (°)</label><input data-inspector="rotation" type="number" min="0" max="360" step="15" value="${Number(el.rotation || 0)}"></div>` : "";
           const textRows = (el.type === "text") ? `
               <div class="inspector-row"><label>Text</label><textarea data-inspector="text">${escapeHtml(el.text || "")}</textarea></div>
@@ -3608,6 +3931,11 @@ I_0, & 0\le t<T_1 \\
           const imageRows = (el.type === "image" || el.type === "latex") && !el.latexSource ? `
               <div class="inspector-row"><label>Width</label><input data-inspector="width" type="number" step="5" value="${Math.round(el.width || 100)}"></div>
               <div class="inspector-row"><label>Height</label><input data-inspector="height" type="number" step="5" value="${Math.round(el.height || 60)}"></div>` : "";
+          const switchRows = el.type === "switch"
+            ? `<div class="inspector-row"><label>Contact</label><select data-inspector="state"><option value="open" ${el.state !== "closed" ? "selected" : ""}>Open (off)</option><option value="closed" ${el.state === "closed" ? "selected" : ""}>Closed (on)</option></select></div>`
+            : el.type === "spdtSwitch"
+            ? `<div class="inspector-row"><label>Contact</label><select data-inspector="state"><option value="1" ${el.state !== 2 ? "selected" : ""}>Upper throw</option><option value="2" ${el.state === 2 ? "selected" : ""}>Lower throw</option></select></div>`
+            : "";
           const colorRows = isColorableElement(el) ? `
               <div class="inspector-row inspector-color-row"><label>Color</label>${colorPaletteHtml(colorValue(el), el.type)}</div>` : "";
           const transformRows = isTransformableInspectorElement(el) ? `
@@ -3639,6 +3967,8 @@ I_0, & 0\le t<T_1 \\
               <strong>${escapeHtml(typeLabel)}</strong>
               <div class="inspector-muted">ID ${el.id}</div>
               ${xyRows}
+              ${rotationRow}
+              ${switchRows}
               ${colorRows}
               ${transformRows}
               ${wireRows}
@@ -3693,6 +4023,7 @@ I_0, & 0\le t<T_1 \\
           }
           if (key === "rotation") value = Math.max(0, Math.min(360, value));
           if (key === "isItalic") value = value === "true";
+          if (key === "state") value = el.type === "spdtSwitch" ? Number(value) : value;
           if (key === "showLabel" || key === "showValue") value = !!target.checked;
           if (key === "flipH" || key === "flipV") value = !!target.checked;
           if (key === "scalePercent") {
@@ -4174,8 +4505,8 @@ I_0, & 0\le t<T_1 \\
               const newImage = {
                 id: nextId++,
                 type: "image",
-                x: snapToGrid(getViewWidth() / 2),
-                y: snapToGrid(getViewHeight() / 2),
+                x: snapToGrid(getViewCenterWorld().x),
+                y: snapToGrid(getViewCenterWorld().y),
                 width: img.width,
                 height: img.height,
                 img: img,
@@ -4246,6 +4577,7 @@ I_0, & 0\le t<T_1 \\
         });
 
         function saveState() {
+          normalizeAttachedWires();
           history = history.slice(0, historyIndex + 1);
           const cleanState = JSON.parse(
             JSON.stringify(circuitElements, (key, value) => {
@@ -4700,6 +5032,11 @@ I_0, & 0\le t<T_1 \\
             batt: { type: "battery", prefix: "BATT" },
             dvs: { type: "dependent_voltage", prefix: "V" },
             dcs: { type: "dependent_current", prefix: "I" },
+            sd: { type: "schottky", prefix: "D" },
+            ce: { type: "ecap", prefix: "C" },
+            m: { type: "motor", prefix: "M" },
+            am: { type: "ammeter", prefix: "A" },
+            vm: { type: "voltmeter", prefix: "VM" },
           };
           const componentCommandKeys = Object.keys(commandToComponentMap).join(
             "|"
@@ -5131,6 +5468,143 @@ I_0, & 0\le t<T_1 \\
           });
         }
 
+        function strokeSvgPath(d) {
+          if (typeof ctx.strokeSvgPathData === "function") ctx.strokeSvgPathData(d);
+          else ctx.stroke(new Path2D(d));
+        }
+        function fillSvgPath(d) {
+          if (typeof ctx.fillSvgPathData === "function") ctx.fillSvgPathData(d);
+          else ctx.fill(new Path2D(d));
+        }
+
+        // The looped coil from drawInductor(), centred at (x, y), lying along
+        // the local x axis rotated by rotDeg, spanning `len` px end to end.
+        // mirror=true puts the loops on the other side of the axis.
+        function strokeLoopedCoil(x, y, rotDeg = 0, len = 42, mirror = false) {
+          const base = ctx.lineWidth;
+          const f = len / 42;
+          const k = 42 / 37.78;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate((rotDeg * Math.PI) / 180);
+          if (mirror) ctx.scale(1, -1);
+          ctx.scale(f, f);
+          ctx.rotate(-Math.PI / 4);
+          ctx.scale(k, k);
+          ctx.translate(-218, -457);
+          ctx.lineWidth = base / (f * k);
+          INDUCTOR_COIL_PATHS.forEach((d) => strokeSvgPath(d));
+          ctx.restore();
+        }
+
+        function drawLibrarySymbol(el) {
+          const sym = SYMBOL_LIBRARY[el.type];
+          if (!sym) return;
+          if (sym.base === "nfet") drawNFET(el);
+          else if (sym.base === "igbt") drawIGBT(el);
+          const { scale } = getDimensionsAndScale(el);
+          const lineWidth = ctx.lineWidth;
+          const color = ctx.strokeStyle;
+          ctx.save();
+          ctx.scale(scale, scale);
+          ctx.lineWidth = lineWidth / Math.max(scale, 0.001);
+          ctx.fillStyle = color;
+          sym.parts.forEach((part) => {
+            if (part.d && part.fill) fillSvgPath(part.d);
+            else if (part.d) strokeSvgPath(part.d);
+            else if (part.circle) {
+              const [x, y, r] = part.circle;
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, 2 * Math.PI);
+              ctx.stroke();
+            } else if (part.dot) {
+              const [x, y, r] = part.dot;
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, 2 * Math.PI);
+              ctx.fill();
+            } else if (part.coil) {
+              strokeLoopedCoil(...part.coil);
+            } else if (part.text) {
+              // Undo the part's rotation and flips so the letter stays upright.
+              ctx.save();
+              ctx.translate(part.at[0], part.at[1]);
+              ctx.rotate((-(el.rotation || 0) * Math.PI) / 180);
+              ctx.scale(el.flipH ? -1 : 1, el.flipV ? -1 : 1);
+              ctx.font = `normal ${part.size || 15}px Georgia`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(part.text, 0, 0);
+              ctx.restore();
+            }
+          });
+          ctx.restore();
+        }
+
+        // Toolbar icon recorded from the real drawing code, cropped tightly,
+        // so each button shows exactly what will be placed.
+        // Icon crop (local px) for parts whose leads would make the body tiny.
+        const ICON_VIEWBOX = {
+          fwd: [-17, -13, 34, 26],
+          nfet: [-20, -29, 56, 58],
+          pfet: [-20, -29, 56, 58],
+          igbt: [-20, -29, 56, 58],
+          nfet_d: [-20, -40, 80, 80],
+          igbt_d: [-20, -40, 80, 80],
+          schottky: [-19, -17, 38, 34],
+          thyristor: [-20, -19, 44, 44],
+        };
+
+        function librarySymbolIconSvg(type) {
+          const rec = new VectorRecorder();
+          const savedCtx = ctx;
+          ctx = rec;
+          try {
+            drawElement({ type, x: 0, y: 0, rotation: 0, flipH: false, flipV: false });
+          } finally {
+            ctx = savedCtx;
+          }
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          const add = (x, y) => {
+            minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+          };
+          rec.prims.forEach((p) => {
+            if (p.kind === "path") p.segs.forEach((sg) => { for (let i = 1; i + 1 < sg.length; i += 2) add(sg[i], sg[i + 1]); });
+            else if (p.kind === "text") {
+              const h = parseCanvasFont(p.font).size / 2;
+              add(p.m[4] - h, p.m[5] - h);
+              add(p.m[4] + h, p.m[5] + h);
+            }
+          });
+          const pad = 3;
+          const size = Math.max(maxX - minX, maxY - minY) + 2 * pad;
+          const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+          const vb = (ICON_VIEWBOX[type] || [cx - size / 2, cy - size / 2, size, size]).map((v) => fmtNum(v, 2)).join(" ");
+          const body = rec.prims.map((p) => {
+            if (p.kind === "path") {
+              const d = segsToSvgD(p.segs);
+              return p.fill !== undefined
+                ? `<path d="${d}" fill="#495057" stroke="none"/>`
+                : `<path d="${d}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
+            }
+            if (p.kind === "text") {
+              const f = parseCanvasFont(p.font);
+              return `<text transform="matrix(${p.m.map((v) => fmtNum(v, 4)).join(" ")})" x="${p.x}" y="${p.y}" font-family="Georgia, serif" font-size="${f.size}" text-anchor="middle" dominant-baseline="central" stroke="none" style="fill:currentColor">${xmlEscape(p.text)}</text>`;
+            }
+            return "";
+          }).join("");
+          return `<svg viewBox="${vb}" style="stroke-width:1.25; overflow:hidden">${body}</svg>`;
+        }
+
+        function buildLibraryIcons() {
+          document.querySelectorAll("[data-library-symbol], [data-symbol-icon]").forEach((btn) => {
+            const type = btn.dataset.librarySymbol || btn.dataset.symbolIcon;
+            if (!componentData[type]) return;
+            btn.innerHTML = librarySymbolIconSvg(type);
+            if (!btn.title && SYMBOL_LIBRARY[type]) btn.title = SYMBOL_LIBRARY[type].name;
+          });
+        }
+
         function drawElement(el, isSelected = false) {
           ctx.save();
           setDrawingStyle(isSelected, el.color);
@@ -5233,13 +5707,23 @@ I_0, & 0\le t<T_1 \\
               case "open_terminal":
                 drawOpenTerminal();
                 break;
+              default:
+                if (SYMBOL_LIBRARY[el.type]) drawLibrarySymbol(el);
+                break;
             }
           }
           ctx.restore();
         }
 
+        // V1.06: map palette names to the same hex values as the inspector
+        // swatches. Black stays pure #000 for print/export.
+        function colorToCss(name) {
+          if (!name || name === "black") return "#000000";
+          return INSPECTOR_COLOR_MAP[name] || name;
+        }
+
         function setDrawingStyle(isSelected = false, color = "black") {
-          const finalColor = color || "black";
+          const finalColor = colorToCss(color);
           ctx.strokeStyle = isSelected ? "#007bff" : finalColor;
           ctx.fillStyle = isSelected ? "#007bff" : finalColor;
           ctx.lineWidth = isSelected ? 2.5 : 1.5;
@@ -5557,7 +6041,7 @@ I_0, & 0\le t<T_1 \\
 
 
         function isCompactModalEditMode() {
-          return window.matchMedia("(max-width: 900px), (max-height: 760px), ((hover: none) and (pointer: coarse))").matches;
+          return window.matchMedia("(max-width: 900px), (max-height: 560px), ((hover: none) and (pointer: coarse))").matches;
         }
 
         function getQuickEditFieldValue(form, name, fallback = "") {
@@ -5598,6 +6082,17 @@ I_0, & 0\le t<T_1 \\
           const rotationRow = (el.rotation !== undefined && el.type !== "wire" && el.type !== "path-wire")
             ? quickEditInput("rotation", "Rotation (°)", Number(el.rotation || 0), "number", 'min="0" max="360" step="15"')
             : "";
+          const switchRow = el.type === "switch"
+            ? quickEditSelect("state", "Contact", el.state === "closed" ? "closed" : "open", [
+                { value: "open", label: "Open (off)" },
+                { value: "closed", label: "Closed (on)" },
+              ])
+            : el.type === "spdtSwitch"
+            ? quickEditSelect("state", "Contact", el.state === 2 ? 2 : 1, [
+                { value: 1, label: "Upper throw" },
+                { value: 2, label: "Lower throw" },
+              ])
+            : "";
           const scaleRow = isTransformable
             ? quickEditInput("scalePercent", "Scale %", getScalePercent(el), "number", 'min="10" max="400" step="5"')
             : "";
@@ -5630,7 +6125,7 @@ I_0, & 0\le t<T_1 \\
             ${quickEditTextarea("annotationValue", "Value", valueEl ? valueEl.text : "", 'placeholder="e.g., 10 kΩ, 100 nF, V_{dc}"')}
           ` : (isTransformable ? `<div class="quick-edit-checks">${quickEditCheckbox("flipH", "Flip H", el.flipH === true)}${quickEditCheckbox("flipV", "Flip V", el.flipV === true)}</div>` : "");
 
-          return `<div class="quick-edit-grid">${xyRows}${rotationRow}${scaleRow}${imageRows}${colorRows}${wireRows}${pathRows}${textRows}${annotationRows}</div>`;
+          return `<div class="quick-edit-grid">${switchRow}${xyRows}${rotationRow}${scaleRow}${imageRows}${colorRows}${wireRows}${pathRows}${textRows}${annotationRows}</div>`;
         }
 
         function applyQuickEditForm(el, form) {
@@ -5660,6 +6155,10 @@ I_0, & 0\le t<T_1 \\
           }
           if (form.querySelector('[name="flipH"]')) el.flipH = getQuickEditFieldValue(form, "flipH", false);
           if (form.querySelector('[name="flipV"]')) el.flipV = getQuickEditFieldValue(form, "flipV", false);
+          if (form.querySelector('[name="state"]')) {
+            const st = getQuickEditFieldValue(form, "state", el.state);
+            el.state = el.type === "spdtSwitch" ? Number(st) : st;
+          }
           if (form.querySelector('[name="color"]')) setElementColor(el, getQuickEditFieldValue(form, "color", colorValue(el)));
           if (el.type === "text" && form.querySelector('[name="text"]')) {
             el.text = evaluateExpressions(getQuickEditFieldValue(form, "text", el.text || ""));
@@ -5804,6 +6303,18 @@ I_0, & 0\le t<T_1 \\
             redrawCanvas();
             return;
           }
+          // Switches toggle on double-click / double-tap in every layout, as in
+          // earlier versions. On touch, press-and-hold opens the edit dialog.
+          if (clickedElement.type === "switch" || clickedElement.type === "spdtSwitch") {
+            if (clickedElement.type === "switch") {
+              clickedElement.state = clickedElement.state === "closed" ? "open" : "closed";
+            } else {
+              clickedElement.state = clickedElement.state === 2 ? 1 : 2;
+            }
+            saveState();
+            redrawCanvas();
+            return;
+          }
           if (isCompactModalEditMode()) {
             showElementEditModal(clickedElement)
               .then((result) => {
@@ -5906,6 +6417,45 @@ I_0, & 0\le t<T_1 \\
         let suppressPointerDrawing = false;
         let pointerDownScreen = null;
         let lastTap = { time: 0, x: 0, y: 0 };
+        let longPressTimer = null;
+        let lastPointerType = "mouse";
+
+        function clearLongPress() {
+          if (longPressTimer) clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+
+        // Touch / pen: press and hold an object (~0.55 s, without moving) to
+        // open the edit dialog. Double-tap stays free for quick actions such
+        // as toggling a switch.
+        function armLongPress(e) {
+          clearLongPress();
+          if (e.pointerType === "mouse") return;
+          const screen = getMouseScreenPos(e);
+          longPressTimer = setTimeout(() => {
+            longPressTimer = null;
+            if (activePointers.size !== 1) return;
+            const world = screenToWorld(screen);
+            const el = getElementAtPos(world.x, world.y);
+            if (!el) return;
+            // Undo the drag that the press started (it has not moved yet).
+            circuitElements.forEach((item) => {
+              const st = item.dragInitialState;
+              if (st && st.x !== undefined) { item.x = st.x; item.y = st.y; }
+            });
+            cancelTransientPointerAction();
+            suppressPointerDrawing = true;
+            lastTap = { time: 0, x: 0, y: 0 };
+            selectedElements = [el];
+            redrawCanvas();
+            showElementEditModal(el)
+              .then((result) => {
+                if (result === "applied") saveState();
+                redrawCanvas();
+              })
+              .catch(() => redrawCanvas());
+          }, 550);
+        }
 
         function pointerDistance(a, b) {
           return Math.hypot(a.x - b.x, a.y - b.y);
@@ -5999,6 +6549,7 @@ I_0, & 0\le t<T_1 \\
 
         function handlePointerDown(e) {
           if (e.target !== canvas) return;
+          lastPointerType = e.pointerType || "mouse";
           if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 1) return;
 
           if (e.pointerType !== "mouse") e.preventDefault();
@@ -6013,8 +6564,9 @@ I_0, & 0\le t<T_1 \\
             return;
           }
 
-          if (activePointers.size > 1 || suppressPointerDrawing) return;
+          if (activePointers.size > 1 || suppressPointerDrawing) { clearLongPress(); return; }
           handleMouseDown(e);
+          armLongPress(e);
         }
 
         function handlePointerMove(e) {
@@ -6027,6 +6579,7 @@ I_0, & 0\le t<T_1 \\
           }
 
           activePointers.set(e.pointerId, p);
+          if (longPressTimer && pointerDownScreen && pointerDistance(pointerDownScreen, p) > 10) clearLongPress();
 
           if (pinchGesture && activePointers.size >= 2) {
             e.preventDefault();
@@ -6041,6 +6594,7 @@ I_0, & 0\le t<T_1 \\
         }
 
         function handlePointerUp(e) {
+          clearLongPress();
           const wasPinching = !!pinchGesture || suppressPointerDrawing;
           activePointers.delete(e.pointerId);
           canvas.releasePointerCapture?.(e.pointerId);
@@ -6062,6 +6616,7 @@ I_0, & 0\le t<T_1 \\
         }
 
         function handlePointerCancel(e) {
+          clearLongPress();
           activePointers.delete(e.pointerId);
           if (activePointers.size === 0) {
             pinchGesture = null;
@@ -6087,7 +6642,12 @@ I_0, & 0\le t<T_1 \\
 
         /* Keep desktop double-click. Touch receives double-tap in maybeHandleDoubleTap(). */
         canvas.addEventListener("dblclick", (e) => {
+          // Touch and pen already get double-tap from maybeHandleDoubleTap();
+          // the browser's synthetic dblclick would run the action a second
+          // time (a switch would flip twice and appear unchanged).
           if (e.pointerType && e.pointerType !== "mouse") return;
+          if (lastPointerType !== "mouse") return;
+          if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
           handleDoubleClick(e);
         });
 
@@ -6134,6 +6694,10 @@ I_0, & 0\le t<T_1 \\
             x: p.x * viewport.zoom + viewport.x,
             y: p.y * viewport.zoom + viewport.y,
           };
+        }
+
+        function getViewCenterWorld() {
+          return screenToWorld({ x: getViewWidth() / 2, y: getViewHeight() / 2 });
         }
 
         function getMousePos(e) {
@@ -6234,21 +6798,22 @@ I_0, & 0\le t<T_1 \\
           const cos = Math.cos(angle);
           const sin = Math.sin(angle);
 
+          // V1.06: must match drawElement(), which applies
+          // ctx.scale(flip) and then ctx.rotate(). On the canvas that means a
+          // local point is rotated first and flipped second (M = S·R).
+          // The old code flipped first, so flipped + rotated parts (e.g. a
+          // Flip-H MOSFET at 90°) snapped wires to the wrong place.
           return defaultData.terminals.map((t, terminalIndex) => {
             const scaledTermX = t.x * scale;
             const scaledTermY = t.y * scale;
-            const flippedX = scaledTermX * flipScaleX;
-            const flippedY = scaledTermY * flipScaleY;
-            const rotatedX = flippedX * cos - flippedY * sin;
-            const rotatedY = flippedX * sin + flippedY * cos;
+            const rotatedX = (scaledTermX * cos - scaledTermY * sin) * flipScaleX;
+            const rotatedY = (scaledTermX * sin + scaledTermY * cos) * flipScaleY;
             // Routing direction follows the actual external lead, not the
             // radial line from the component centre. This matters for offset
             // pins such as MOSFET gates, op-amp inputs and SPDT throws.
             const localDir = t.dir || { x: t.x, y: t.y };
-            const flippedDirX = localDir.x * flipScaleX;
-            const flippedDirY = localDir.y * flipScaleY;
-            const rotatedDirX = flippedDirX * cos - flippedDirY * sin;
-            const rotatedDirY = flippedDirX * sin + flippedDirY * cos;
+            const rotatedDirX = (localDir.x * cos - localDir.y * sin) * flipScaleX;
+            const rotatedDirY = (localDir.x * sin + localDir.y * cos) * flipScaleY;
             const dirMag = Math.hypot(rotatedDirX, rotatedDirY) || 1;
             return {
               x: el.x + rotatedX,
@@ -6293,15 +6858,12 @@ I_0, & 0\le t<T_1 \\
                 return el;
               }
             } else if (el.type === "image") {
-              const dx = x - el.x;
-              const dy = y - el.y;
+              // Inverse of drawElement's S·R: undo the flip, then the rotation.
+              const dx = (x - el.x) * (el.flipH ? -1 : 1);
+              const dy = (y - el.y) * (el.flipV ? -1 : 1);
               const angle = (-el.rotation * Math.PI) / 180;
-              const rX = dx * Math.cos(angle) - dy * Math.sin(angle);
-              const rY = dx * Math.sin(angle) + dy * Math.cos(angle);
-              const scaleX = el.flipH ? -1 : 1;
-              const scaleY = el.flipV ? -1 : 1;
-              const localX = rX * scaleX;
-              const localY = rY * scaleY;
+              const localX = dx * Math.cos(angle) - dy * Math.sin(angle);
+              const localY = dx * Math.sin(angle) + dy * Math.cos(angle);
               if (
                 Math.abs(localX) < el.width / 2 &&
                 Math.abs(localY) < el.height / 2
@@ -6309,15 +6871,12 @@ I_0, & 0\le t<T_1 \\
                 return el;
             } else {
               const { width, height } = getDimensionsAndScale(el);
-              const dx = x - el.x;
-              const dy = y - el.y;
+              // Inverse of drawElement's S·R: undo the flip, then the rotation.
+              const dx = (x - el.x) * (el.flipH ? -1 : 1);
+              const dy = (y - el.y) * (el.flipV ? -1 : 1);
               const angle = (-el.rotation * Math.PI) / 180;
-              const rX = dx * Math.cos(angle) - dy * Math.sin(angle);
-              const rY = dx * Math.sin(angle) + dy * Math.cos(angle);
-              const scaleX = el.flipH ? -1 : 1;
-              const scaleY = el.flipV ? -1 : 1;
-              const localX = rX * scaleX;
-              const localY = rY * scaleY;
+              const localX = dx * Math.cos(angle) - dy * Math.sin(angle);
+              const localY = dx * Math.sin(angle) + dy * Math.cos(angle);
               if (Math.abs(localX) < width / 2 && Math.abs(localY) < height / 2)
                 return el;
             }
@@ -6605,6 +7164,15 @@ I_0, & 0\le t<T_1 \\
               compact.push(p);
             }
           });
+          // V1.06: drop interior points that lie on a straight line with their
+          // neighbours, including the case where the route doubles back on
+          // itself after a terminal stub (A -> B -> C with B past C).
+          for (let i = 1; i < compact.length - 1; ) {
+            const a = compact[i - 1], b = compact[i], c = compact[i + 1];
+            const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+            if (Math.abs(cross) < 0.01) compact.splice(i, 1);
+            else i++;
+          }
           return compact;
         }
 
@@ -6688,15 +7256,45 @@ I_0, & 0\le t<T_1 \\
           return resolved;
         }
 
+        function routeWire(start, end, routing) {
+          if (routing === "direct") return [start, end];
+          if (routing === "manhattan") return [start, { x: start.x, y: end.y }, end];
+          return buildAutoWirePath(start, end, false);
+        }
+
+        // V1.06: when an attached component moves, rotates or flips, the
+        // whole wire is re-routed instead of only dragging its end points
+        // (which used to leave diagonal segments at the old corners).
         function getWirePath(wire) {
-          if (wire.points && wire.points.length >= 2) {
-            return resolveAttachedPathEndpoints(wire.points);
+          const hasPoints = wire.points && wire.points.length >= 2;
+          const storedStart = hasPoints ? wire.points[0] : wire.start;
+          const storedEnd = hasPoints ? wire.points[wire.points.length - 1] : wire.end;
+          const start = resolveAttachedWirePoint(storedStart);
+          const end = resolveAttachedWirePoint(storedEnd);
+          const moved =
+            Math.hypot(start.x - storedStart.x, start.y - storedStart.y) > 0.01 ||
+            Math.hypot(end.x - storedEnd.x, end.y - storedEnd.y) > 0.01;
+          if (hasPoints && !moved) {
+            const path = wire.points.map((p) => ({ ...p }));
+            path[0] = start;
+            path[path.length - 1] = end;
+            return path;
           }
-          const start = resolveAttachedWirePoint(wire.start);
-          const end = resolveAttachedWirePoint(wire.end);
-          if (wire.routing === "direct") return [start, end];
-          if (wire.routing === "auto") return buildAutoWirePath(start, end, false);
-          return [start, { x: start.x, y: end.y }, end];
+          return routeWire(start, end, wire.routing || (hasPoints ? "auto" : "manhattan"));
+        }
+
+        // Write the live (re-routed) geometry back into each wire so that the
+        // saved file, bounding boxes and marquee selection all agree with
+        // what is drawn. Called from saveState().
+        function normalizeAttachedWires() {
+          circuitElements.forEach((el) => {
+            if (el.type !== "wire") return;
+            const path = getWirePath(el).map(cleanPoint);
+            if (path.length < 2) return;
+            el.points = path;
+            el.start = cleanPoint(path[0]);
+            el.end = cleanPoint(path[path.length - 1]);
+          });
         }
         function drawWireFromPath(path) {
           if (!path || path.length < 2) return;
@@ -6719,34 +7317,72 @@ I_0, & 0\le t<T_1 \\
           ctx.restore();
         }
 
-        function drawJunctions() {
-          const connectionPoints = new Map();
-          const addPoint = (p) => {
-            const key = `${p.x},${p.y}`;
-            connectionPoints.set(key, (connectionPoints.get(key) || 0) + 1);
+        // V1.06: junction dots use the live wire geometry, tolerate the
+        // floating-point terminal positions of rotated parts, and also mark
+        // T-junctions where a wire ends on the middle of another wire or on
+        // one of its corners.
+        function computeJunctionDots() {
+          const tol = 0.5;
+          const keyOf = (p) => `${Math.round(p.x * 10) / 10},${Math.round(p.y * 10) / 10}`;
+          const endCounts = new Map();
+          const endPoints = [];
+          const runs = []; // { ownerId, path }
+          const addEnd = (p, ownerId) => {
+            const k = keyOf(p);
+            const entry = endCounts.get(k) || { x: p.x, y: p.y, count: 0 };
+            entry.count++;
+            endCounts.set(k, entry);
+            if (ownerId !== undefined) endPoints.push({ x: p.x, y: p.y, ownerId });
           };
           circuitElements.forEach((el) => {
-            if (el.type === "wire") {
-              const pts = el.points || [el.start, el.end];
-              pts.forEach((p) => addPoint(p));
-            } else if (el.type === "path-wire" && el.points) {
-              el.points.forEach((p) => addPoint(p));
+            if (el.type === "wire" || (el.type === "path-wire" && el.points && el.points.length > 1)) {
+              const path = el.type === "wire" ? getWirePath(el) : el.points;
+              if (!path || path.length < 2) return;
+              addEnd(path[0], el.id);
+              addEnd(path[path.length - 1], el.id);
+              runs.push({ ownerId: el.id, path });
             } else if (el.type === "junction" || el.type === "open_terminal") {
-              addPoint(el);
+              // Drawn by the element itself.
             } else if (el.type !== "text" && el.type !== "image") {
-              getAbsoluteTerminals(el).forEach((term) => addPoint(term));
+              getAbsoluteTerminals(el).forEach((term) => addEnd(term));
             }
           });
+          const dots = new Map();
+          endCounts.forEach((entry, k) => {
+            if (entry.count > 2) dots.set(k, { x: entry.x, y: entry.y });
+          });
+          endPoints.forEach((p) => {
+            const k = keyOf(p);
+            if (dots.has(k)) return;
+            for (const run of runs) {
+              if (run.ownerId === p.ownerId) continue;
+              const path = run.path;
+              let hit = false;
+              for (let i = 0; i < path.length - 1 && !hit; i++) {
+                if (distToSegment(p, path[i], path[i + 1]) > tol) continue;
+                const isRunEnd =
+                  (i === 0 && Math.hypot(p.x - path[0].x, p.y - path[0].y) <= tol) ||
+                  (i === path.length - 2 &&
+                    Math.hypot(p.x - path[path.length - 1].x, p.y - path[path.length - 1].y) <= tol);
+                if (!isRunEnd) hit = true;
+              }
+              if (hit) {
+                dots.set(k, { x: p.x, y: p.y });
+                break;
+              }
+            }
+          });
+          return [...dots.values()];
+        }
+
+        function drawJunctions() {
           ctx.save();
           ctx.fillStyle = "#000";
-          for (const [key, count] of connectionPoints.entries()) {
-            if (count > 2) {
-              const [x, y] = key.split(",").map(Number);
-              ctx.beginPath();
-              ctx.arc(x, y, 4, 0, 2 * Math.PI);
-              ctx.fill();
-            }
-          }
+          computeJunctionDots().forEach((d) => {
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 4, 0, 2 * Math.PI);
+            ctx.fill();
+          });
           ctx.restore();
         }
 
@@ -7028,7 +7664,7 @@ I_0, & 0\le t<T_1 \\
         }
 
         function drawText(el, isSelected) {
-          const baseColor = el.color === "red" ? "red" : "black";
+          const baseColor = colorToCss(el.color);
           ctx.fillStyle = isSelected ? "#007bff" : baseColor;
           ctx.strokeStyle = ctx.fillStyle;
           ctx.textBaseline = "middle";
@@ -7341,8 +7977,12 @@ I_0, & 0\le t<T_1 \\
             "m 232.27688,461.71497 c 1.63452,1.48399 0.9202,6.50391 -1.11912,9.36441",
             "m 213.7946,443.23269 c -1.48399,-1.63452 -6.50391,-0.9202 -9.36441,1.11912",
           ];
-          const paths = pathData.map((d) => new Path2D(d));
-          paths.forEach((path) => ctx.stroke(path));
+          // The vector exporters cannot read a Path2D, so they receive the
+          // SVG path text directly.
+          pathData.forEach((d) => {
+            if (typeof ctx.strokeSvgPathData === "function") ctx.strokeSvgPathData(d);
+            else ctx.stroke(new Path2D(d));
+          });
           ctx.restore();
           ctx.beginPath();
           ctx.moveTo(-40, 0);
@@ -7891,12 +8531,19 @@ I_0, & 0\le t<T_1 \\
 
           circuitElements.forEach((el) => {
             if (el.type === "wire") {
-              expandBounds(el.start);
-              expandBounds(el.end);
+              getWirePath(el).forEach((p) => expandBounds(p));
             } else if (el.type === "path-wire" && el.points) {
               el.points.forEach((p) => expandBounds(p));
+              // Shapes drawn on a path wire can stick out sideways.
+              Object.entries(el.shapes || {}).forEach(([idx, sh]) => {
+                const p0 = el.points[Number(idx)];
+                if (!p0) return;
+                const half = Math.max(sh.w || 0, sh.h || 0, sh.base || 0, 2 * (sh.r || 0)) / 2;
+                expandBounds({ x: p0.x - half, y: p0.y - half });
+                expandBounds({ x: p0.x + half * 2, y: p0.y + half * 2 });
+              });
             } else if (el.type === "text") {
-              if (!isTextVisible(el)) { ctx.restore(); return; }
+              if (!isTextVisible(el)) return;
               const { width, height } = measureParsedText(el);
               minX = Math.min(minX, el.x - width / 2);
               maxX = Math.max(maxX, el.x + width / 2);
@@ -8045,25 +8692,18 @@ I_0, & 0\le t<T_1 \\
         geminiAIBtn.addEventListener("click", handleAIGenerate);
 
         function handleSaveExport() {
-          const choiceRaw = prompt(
-            "Save as project file (json) or export as image (png)?",
-            "json"
-          );
-          if (!choiceRaw) return;
-          const choice = choiceRaw.toLowerCase().trim();
-          if (choice === "json" || choice === "j") saveCircuit();
-          else if (choice === "png" || choice === "p") exportCircuit();
-          else alert("Invalid choice. Please enter 'json' or 'png'.");
+          openExportModal();
         }
 
-        function saveCircuit() {
-          const filename = prompt(
+        function saveCircuit(filenameArg) {
+          const filename = filenameArg || prompt(
             "Enter filename for project file:",
             "circuit.json"
           );
           if (!filename) return;
+          normalizeAttachedWires();
           const dataToSave = {
-            version: "1.05-touch-mathjax-terminal-snap",
+            version: "1.06",
             elements: circuitElements,
             nextId: nextId,
             viewport: viewport,
@@ -8163,14 +8803,830 @@ I_0, & 0\le t<T_1 \\
           reader.readAsText(file);
         }
 
-        function exportCircuit() {
+        /* ===================================================================
+         * V1.06 vector export: SVG, circuitikz (.tex) and Typst (.typ)
+         * =================================================================== */
+
+        function fmtNum(v, digits = 3) {
+          if (!Number.isFinite(v) || Math.abs(v) < 0.5 * Math.pow(10, -digits)) return "0";
+          return v.toFixed(digits).replace(/\.?0+$/, "");
+        }
+
+        function downloadBlob(filename, blob) {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+
+        // Stand-in for CanvasRenderingContext2D. drawElement() and the symbol
+        // functions run on it unchanged; every stroke, fill, text and image is
+        // recorded as a vector primitive in absolute coordinates.
+        class VectorRecorder {
+          constructor() {
+            this.__isRecorder = true;
+            this.prims = [];
+            this.stack = [];
+            this.m = [1, 0, 0, 1, 0, 0];
+            this.segs = [];
+            this.cur = null;
+            this.subStart = null;
+            this.strokeStyle = "#000000";
+            this.fillStyle = "#000000";
+            this.lineWidth = 1;
+            this.lineCap = "butt";
+            this.lineJoin = "miter";
+            this.font = "10px sans-serif";
+            this.textBaseline = "alphabetic";
+            this.textAlign = "start";
+            this.globalAlpha = 1;
+            this.shadowColor = "transparent";
+            this.shadowBlur = 0;
+            this.dash = [];
+            this._measure = document.createElement("canvas").getContext("2d");
+          }
+          static get stateKeys() {
+            return ["strokeStyle", "fillStyle", "lineWidth", "lineCap", "lineJoin", "font",
+              "textBaseline", "textAlign", "globalAlpha", "shadowColor", "shadowBlur"];
+          }
+          save() {
+            const s = { m: [...this.m], dash: [...this.dash] };
+            VectorRecorder.stateKeys.forEach((k) => (s[k] = this[k]));
+            this.stack.push(s);
+          }
+          restore() {
+            const s = this.stack.pop();
+            if (!s) return;
+            this.m = s.m;
+            this.dash = s.dash;
+            VectorRecorder.stateKeys.forEach((k) => (this[k] = s[k]));
+          }
+          _mul(n) {
+            const m = this.m;
+            this.m = [
+              m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1],
+              m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+              m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5],
+            ];
+          }
+          translate(x, y) { this._mul([1, 0, 0, 1, x, y]); }
+          scale(x, y) { this._mul([x, 0, 0, y, 0, 0]); }
+          rotate(a) { const c = Math.cos(a), s = Math.sin(a); this._mul([c, s, -s, c, 0, 0]); }
+          transform(a, b, c, d, e, f) { this._mul([a, b, c, d, e, f]); }
+          setTransform(a, b, c, d, e, f) {
+            if (typeof a === "object" && a) this.m = [a.a, a.b, a.c, a.d, a.e, a.f];
+            else this.m = [a, b, c, d, e, f];
+          }
+          resetTransform() { this.m = [1, 0, 0, 1, 0, 0]; }
+          _pt(x, y) {
+            const m = this.m;
+            return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+          }
+          _sf() {
+            const m = this.m;
+            return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1;
+          }
+          beginPath() { this.segs = []; this.cur = null; this.subStart = null; }
+          moveTo(x, y) {
+            this.segs.push(["M", ...this._pt(x, y)]);
+            this.cur = { x, y };
+            this.subStart = { x, y };
+          }
+          lineTo(x, y) {
+            if (!this.cur) return this.moveTo(x, y);
+            this.segs.push(["L", ...this._pt(x, y)]);
+            this.cur = { x, y };
+          }
+          closePath() {
+            if (!this.cur) return;
+            this.segs.push(["Z"]);
+            this.cur = this.subStart ? { ...this.subStart } : this.cur;
+          }
+          bezierCurveTo(x1, y1, x2, y2, x, y) {
+            if (!this.cur) this.moveTo(x1, y1);
+            this.segs.push(["C", ...this._pt(x1, y1), ...this._pt(x2, y2), ...this._pt(x, y)]);
+            this.cur = { x, y };
+          }
+          quadraticCurveTo(cx, cy, x, y) {
+            if (!this.cur) this.moveTo(cx, cy);
+            const p0 = this.cur;
+            this.bezierCurveTo(
+              p0.x + (2 / 3) * (cx - p0.x), p0.y + (2 / 3) * (cy - p0.y),
+              x + (2 / 3) * (cx - x), y + (2 / 3) * (cy - y), x, y
+            );
+          }
+          arc(cx, cy, r, a0, a1, ccw = false) {
+            const TAU = Math.PI * 2;
+            let sweep;
+            if (!ccw) sweep = a1 - a0 >= TAU ? TAU : (((a1 - a0) % TAU) + TAU) % TAU;
+            else sweep = a0 - a1 >= TAU ? -TAU : -((((a0 - a1) % TAU) + TAU) % TAU);
+            const sx = cx + r * Math.cos(a0), sy = cy + r * Math.sin(a0);
+            if (this.cur) this.lineTo(sx, sy); else this.moveTo(sx, sy);
+            if (Math.abs(sweep) < 1e-9 || r <= 0) return;
+            const n = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2) - 1e-9));
+            const step = sweep / n;
+            const k = (4 / 3) * Math.tan(step / 4);
+            for (let i = 0; i < n; i++) {
+              const t0 = a0 + i * step, t1 = t0 + step;
+              const p0x = cx + r * Math.cos(t0), p0y = cy + r * Math.sin(t0);
+              const p3x = cx + r * Math.cos(t1), p3y = cy + r * Math.sin(t1);
+              this.bezierCurveTo(
+                p0x - k * r * Math.sin(t0), p0y + k * r * Math.cos(t0),
+                p3x + k * r * Math.sin(t1), p3y - k * r * Math.cos(t1),
+                p3x, p3y
+              );
+            }
+          }
+          ellipse(cx, cy, rx, ry, rot, a0, a1, ccw) {
+            this.save();
+            this.translate(cx, cy);
+            this.rotate(rot);
+            this.scale(rx, ry);
+            const cur = this.cur;
+            this.cur = cur ? { x: 0, y: 0 } : null; // approximation for joins
+            this.arc(0, 0, 1, a0, a1, ccw);
+            const end = this.cur;
+            this.restore();
+            this.cur = end;
+          }
+          arcTo(x1, y1, x2, y2, r) {
+            if (!this.cur) return this.moveTo(x1, y1);
+            const p0 = this.cur;
+            const v1x = p0.x - x1, v1y = p0.y - y1, v2x = x2 - x1, v2y = y2 - y1;
+            const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+            const cross = v1x * v2y - v1y * v2x;
+            if (r <= 0 || l1 < 1e-9 || l2 < 1e-9 || Math.abs(cross) < 1e-9) return this.lineTo(x1, y1);
+            const u1x = v1x / l1, u1y = v1y / l1, u2x = v2x / l2, u2y = v2y / l2;
+            const theta = Math.acos(Math.max(-1, Math.min(1, u1x * u2x + u1y * u2y)));
+            const d = r / Math.tan(theta / 2);
+            const t1 = { x: x1 + u1x * d, y: y1 + u1y * d };
+            const t2 = { x: x1 + u2x * d, y: y1 + u2y * d };
+            let bx = u1x + u2x, by = u1y + u2y;
+            const bl = Math.hypot(bx, by) || 1;
+            bx /= bl; by /= bl;
+            const h = r / Math.sin(theta / 2);
+            const c = { x: x1 + bx * h, y: y1 + by * h };
+            const a0 = Math.atan2(t1.y - c.y, t1.x - c.x);
+            const a1 = Math.atan2(t2.y - c.y, t2.x - c.x);
+            let delta = a1 - a0;
+            while (delta > Math.PI) delta -= 2 * Math.PI;
+            while (delta < -Math.PI) delta += 2 * Math.PI;
+            this.lineTo(t1.x, t1.y);
+            this.arc(c.x, c.y, r, a0, a1, delta < 0);
+          }
+          rect(x, y, w, h) {
+            this.moveTo(x, y);
+            this.lineTo(x + w, y);
+            this.lineTo(x + w, y + h);
+            this.lineTo(x, y + h);
+            this.closePath();
+          }
+          _emitStroke(segs) {
+            if (!segs.length) return;
+            const sf = this._sf();
+            this.prims.push({
+              kind: "path", segs: segs.map((s) => [...s]),
+              stroke: this.strokeStyle, width: this.lineWidth * sf,
+              cap: this.lineCap, join: this.lineJoin,
+              dash: this.dash.map((v) => v * sf), alpha: this.globalAlpha,
+            });
+          }
+          _emitFill(segs) {
+            if (!segs.length) return;
+            this.prims.push({ kind: "path", segs: segs.map((s) => [...s]), fill: this.fillStyle, alpha: this.globalAlpha });
+          }
+          stroke() { this._emitStroke(this.segs); }
+          fill() { this._emitFill(this.segs); }
+          _withTempPath(build, emit) {
+            const saved = { segs: this.segs, cur: this.cur, subStart: this.subStart };
+            this.beginPath();
+            build();
+            emit(this.segs);
+            Object.assign(this, saved);
+          }
+          strokeRect(x, y, w, h) { this._withTempPath(() => this.rect(x, y, w, h), (s) => this._emitStroke(s)); }
+          fillRect(x, y, w, h) { this._withTempPath(() => this.rect(x, y, w, h), (s) => this._emitFill(s)); }
+          clearRect() {}
+          strokeSvgPathData(d) { this._withTempPath(() => this._buildSvgPath(d), (s) => this._emitStroke(s)); }
+          fillSvgPathData(d) { this._withTempPath(() => this._buildSvgPath(d), (s) => this._emitFill(s)); }
+          _buildSvgPath(d) {
+            const tokens = d.match(/[MmLlHhVvCcQqZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [];
+            let i = 0, cmd = null, x = 0, y = 0, sx = 0, sy = 0;
+            const num = () => parseFloat(tokens[i++]);
+            while (i < tokens.length) {
+              if (/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+              const rel = cmd === cmd.toLowerCase();
+              switch (cmd.toUpperCase()) {
+                case "M": { const nx = num() + (rel ? x : 0), ny = num() + (rel ? y : 0); this.moveTo(nx, ny); x = sx = nx; y = sy = ny; cmd = rel ? "l" : "L"; break; }
+                case "L": { const nx = num() + (rel ? x : 0), ny = num() + (rel ? y : 0); this.lineTo(nx, ny); x = nx; y = ny; break; }
+                case "H": { x = num() + (rel ? x : 0); this.lineTo(x, y); break; }
+                case "V": { y = num() + (rel ? y : 0); this.lineTo(x, y); break; }
+                case "C": {
+                  const a = [num(), num(), num(), num(), num(), num()].map((v, k) => v + (rel ? (k % 2 ? y : x) : 0));
+                  this.bezierCurveTo(...a); x = a[4]; y = a[5]; break;
+                }
+                case "Q": {
+                  const a = [num(), num(), num(), num()].map((v, k) => v + (rel ? (k % 2 ? y : x) : 0));
+                  this.quadraticCurveTo(...a); x = a[2]; y = a[3]; break;
+                }
+                case "Z": this.closePath(); x = sx; y = sy; break;
+                default: i++;
+              }
+            }
+          }
+          setLineDash(a) { this.dash = Array.isArray(a) ? [...a] : []; }
+          getLineDash() { return [...this.dash]; }
+          measureText(text) { this._measure.font = this.font; return this._measure.measureText(text); }
+          fillText(text, x, y) {
+            this.prims.push({
+              kind: "text", m: [...this.m], x, y, text: String(text), font: this.font,
+              fill: this.fillStyle, baseline: this.textBaseline, align: this.textAlign,
+            });
+          }
+          strokeText() {}
+          drawImage(img, x, y, w, h) {
+            if (!img || !img.src) return;
+            this.prims.push({
+              kind: "image", m: [...this.m], x, y,
+              w: w ?? img.naturalWidth, h: h ?? img.naturalHeight, src: img.src,
+            });
+          }
+        }
+
+        const __colorProbe = document.createElement("canvas").getContext("2d");
+        function normalizeCssColor(c) {
+          __colorProbe.fillStyle = "#000000";
+          __colorProbe.fillStyle = c || "#000000";
+          return __colorProbe.fillStyle; // "#rrggbb" or "rgba(r, g, b, a)"
+        }
+
+        // Replays the drawing into a VectorRecorder. Selection highlights are
+        // never recorded. Options let the Typst writer take text labels and
+        // equations out so it can typeset them natively.
+        function recordDrawing({ textAsLabels = false, imagesAsItems = false, pad = 20 } = {}) {
+          const bounds = calculateBoundingBox();
+          if (!bounds) return null;
+          const rec = new VectorRecorder();
+          const ox = -bounds.minX + pad, oy = -bounds.minY + pad;
+          rec.translate(ox, oy);
+          const labels = [], images = [];
+          const savedCtx = ctx;
+          ctx = rec;
+          try {
+            circuitElements.forEach((el) => {
+              if (textAsLabels && el.type === "text") {
+                if (isTextVisible(el) && String(el.text || "").trim()) labels.push(el);
+                return;
+              }
+              if (imagesAsItems && el.type === "image") {
+                images.push(el);
+                return;
+              }
+              drawElement(el);
+            });
+            drawJunctions();
+          } finally {
+            ctx = savedCtx;
+          }
+          return {
+            prims: rec.prims, labels, images, ox, oy,
+            W: bounds.maxX - bounds.minX + 2 * pad,
+            H: bounds.maxY - bounds.minY + 2 * pad,
+          };
+        }
+
+        function xmlEscape(s) {
+          return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function segsToSvgD(segs) {
+          return segs.map((s) => s[0] === "Z" ? "Z" : s[0] + s.slice(1).map((v) => fmtNum(v, 2)).join(" ")).join("");
+        }
+
+        function parseCanvasFont(font) {
+          const m = /(italic|oblique)?\s*(bold|[1-9]00)?\s*([\d.]+)px\s+(.+)$/i.exec(font || "");
+          return {
+            style: m && m[1] ? "italic" : "normal",
+            weight: m && m[2] ? m[2] : "normal",
+            size: m ? parseFloat(m[3]) : 16,
+            family: m ? m[4] : "serif",
+          };
+        }
+
+        function buildSvgString(rec, background) {
+          const out = [];
+          const W = fmtNum(rec.W, 2), H = fmtNum(rec.H, 2);
+          out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
+          out.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`);
+          out.push(`<!-- Generated by Circuit Drafter V1.06 -->`);
+          if (background) out.push(`<rect width="100%" height="100%" fill="${xmlEscape(normalizeCssColor(background))}"/>`);
+          const matrix = (m) => `matrix(${m.map((v) => fmtNum(v, 4)).join(" ")})`;
+          rec.prims.forEach((p) => {
+            const alpha = p.alpha !== undefined && p.alpha < 1 ? ` opacity="${fmtNum(p.alpha, 3)}"` : "";
+            if (p.kind === "path") {
+              const d = segsToSvgD(p.segs);
+              if (p.fill !== undefined) {
+                out.push(`<path d="${d}" fill="${xmlEscape(normalizeCssColor(p.fill))}" stroke="none"${alpha}/>`);
+              } else {
+                const dash = p.dash && p.dash.length ? ` stroke-dasharray="${p.dash.map((v) => fmtNum(v, 2)).join(" ")}"` : "";
+                out.push(`<path d="${d}" fill="none" stroke="${xmlEscape(normalizeCssColor(p.stroke))}" stroke-width="${fmtNum(p.width, 3)}" stroke-linecap="${p.cap}" stroke-linejoin="${p.join}"${dash}${alpha}/>`);
+              }
+            } else if (p.kind === "text") {
+              const f = parseCanvasFont(p.font);
+              const baseline = { middle: "central", top: "text-before-edge", hanging: "hanging", bottom: "text-after-edge" }[p.baseline] || "auto";
+              const anchor = { center: "middle", right: "end", end: "end" }[p.align] || "start";
+              out.push(`<text transform="${matrix(p.m)}" x="${fmtNum(p.x, 2)}" y="${fmtNum(p.y, 2)}" font-family="${xmlEscape(f.family)}, serif" font-size="${fmtNum(f.size, 2)}" font-style="${f.style}" font-weight="${f.weight}" fill="${xmlEscape(normalizeCssColor(p.fill))}" dominant-baseline="${baseline}" text-anchor="${anchor}" xml:space="preserve">${xmlEscape(p.text)}</text>`);
+            } else if (p.kind === "image") {
+              out.push(`<image transform="${matrix(p.m)}" x="${fmtNum(p.x, 2)}" y="${fmtNum(p.y, 2)}" width="${fmtNum(p.w, 2)}" height="${fmtNum(p.h, 2)}" preserveAspectRatio="none" href="${xmlEscape(p.src)}" xlink:href="${xmlEscape(p.src)}"/>`);
+            }
+          });
+          out.push(`</svg>`);
+          return out.join("\n");
+        }
+
+        function exportSvg(filename, background) {
+          const rec = recordDrawing();
+          if (!rec) { alert("Canvas is empty!"); return; }
+          const svg = buildSvgString(rec, background);
+          downloadBlob(filename, new Blob([svg], { type: "image/svg+xml" }));
+          return svg;
+        }
+
+        /* ---------------- circuitikz (.tex) ---------------- */
+
+        function latexLabelForTikz(el) {
+          let t = String(el.text || "")
+            .replace(/Ω/g, "\\Omega ")
+            .replace(/[μµ]/g, "\\mu ")
+            .replace(/°/g, "^{\\circ}")
+            .replace(/×/g, "\\times ")
+            .replace(/±/g, "\\pm ")
+            .replace(/%/g, "\\%")
+            .replace(/#/g, "\\#");
+          const italic = el.isItalic ?? true;
+          return t.split(/\n/).map((line) => {
+            const body = line.trim();
+            if (!body) return "";
+            return italic ? `$${body}$` : `$\\mathrm{${body}}$`;
+          }).filter(Boolean).join("\\\\");
+        }
+
+        function buildCircuitikzString() {
+          const S = 1 / 40; // cm per canvas px (20 px grid = 0.5 cm)
+          const P = (p) => `(${fmtNum(p.x * S)},${fmtNum(-p.y * S)})`;
+          const lines = [];
+          const colorOf = (el) => (el.color && el.color !== "black" ? el.color : null);
+          const drawOpt = (el, extra = []) => {
+            const o = [...extra];
+            const c = colorOf(el);
+            if (c) o.push(c);
+            return o.length ? `[${o.join(", ")}]` : "";
+          };
+          // TikZ node transform equivalent to the canvas S·R (y axis flipped).
+          const nodeTransform = (el, inner = []) => {
+            const o = [];
+            if (el.flipH) o.push("xscale=-1");
+            if (el.flipV) o.push("yscale=-1");
+            const r = -(Number(el.rotation) || 0);
+            if (Math.abs(r) > 1e-6) o.push(`rotate=${fmtNum(r)}`);
+            return [...o, ...inner];
+          };
+          const connector = (el, term) => {
+            const rot = (((Number(el.rotation) || 0) % 90) + 90) % 90;
+            if (rot > 1e-6) return "--";
+            if (!term.dir) return "--";
+            return Math.abs(term.dir.x) >= Math.abs(term.dir.y) ? "|-" : "-|";
+          };
+
+          const bipoles = {
+            resistor: "R", capacitor: "C", inductor: "L", diode: "D*", fwd: "D*",
+            zener: "zD*", led: "leD*", voltage: "V", acvoltage: "sV", currentsource: "I",
+            dependent_voltage: "cV", dependent_current: "cI", battery: "battery1",
+          };
+          Object.entries(SYMBOL_LIBRARY).forEach(([type, sym]) => {
+            if (sym.tikz && sym.tikz.bipole) bipoles[type] = sym.tikz.bipole;
+          });
+          // Current sources and the battery are drawn from terminal 1 to
+          // terminal 0 so the arrow / long plate ends up where the app draws it.
+          // circuitikz puts the "+" of V and cV at the start node, so those
+          // are drawn from terminal 0.
+          const reversed = new Set(["currentsource", "dependent_current", "battery"]);
+          // circuitikz anchor offsets from the node centre, measured with
+          // circuitikz 1.x and converted to canvas px in the app's local frame
+          // (x right, y down, unflipped, unrotated). 1 pt = 40/28.4527 px.
+          const PXPT = 40 / 28.4527559;
+          const A = (xpt, ypt) => ({ x: xpt * PXPT, y: -ypt * PXPT });
+          const tripoles = {
+            nfet: { shape: "nigfete", anchors: ["D", "S", "G"], off: [A(0, 21.90863), A(0, -21.90863), A(-27.88345, -7.66815)] },
+            pfet: { shape: "pigfete", anchors: ["D", "S", "G"], inner: ["yscale=-1"], off: [A(0, 21.90863), A(0, -21.90863), A(-27.88345, -7.66815)] },
+            npn: { shape: "npn", anchors: ["C", "E", "B"], off: [A(0, 21.90863), A(0, -21.90863), A(-23.90044, 0)] },
+            pnp: { shape: "pnp", anchors: ["E", "C", "B"], off: [A(0, 21.90863), A(0, -21.90863), A(-23.90044, 0)] },
+            igbt: { shape: "nigbt", anchors: ["C", "E", "G"], off: [A(0, 21.90863), A(0, -21.90863), A(-23.90044, 0)] },
+          };
+          Object.entries(SYMBOL_LIBRARY).forEach(([type, sym]) => {
+            if (sym.tikz && sym.tikz.tripole) {
+              tripoles[type] = { ...tripoles[sym.tikz.tripole], bodyDiode: !!sym.tikz.bodyDiode };
+            }
+          });
+          const multipoles = {
+            opamp: { shape: "op amp", opts: ["noinv input up"], anchors: ["+", "-", "out"], off: [A(-33.85857, 13.94173), A(-33.85857, -13.94173), A(33.85857, 0)] },
+            spdtSwitch: { shape: "spdt", opts: [], anchors: ["in", "out 1", "out 2"], off: [A(-16.92943, 0), A(16.92943, 8.96251), A(16.92943, -8.96251)] },
+          };
+          // Local (app) point -> world, using the same S·R order as drawElement.
+          const localToWorld = (el, lx, ly) => {
+            const a = ((Number(el.rotation) || 0) * Math.PI) / 180;
+            const c = Math.cos(a), sn = Math.sin(a);
+            return {
+              x: el.x + (lx * c - ly * sn) * (el.flipH ? -1 : 1),
+              y: el.y + (lx * sn + ly * c) * (el.flipV ? -1 : 1),
+            };
+          };
+          // Straight line when the anchor already lines up with the pin
+          // (within 0.05 cm), otherwise an orthogonal dog-leg.
+          const link = (el, anchorWorld, term) => {
+            if (Math.abs(anchorWorld.x - term.x) < 2 || Math.abs(anchorWorld.y - term.y) < 2) return "--";
+            return connector(el, term);
+          };
+          let nodeCount = 0;
+          const skipped = [];
+
+          circuitElements.forEach((el) => {
+            const T = isComponentElement(el) ? getAbsoluteTerminals(el) : [];
+            if (bipoles[el.type] || el.type === "switch") {
+              const [a, b] = reversed.has(el.type) ? [T[1], T[0]] : [T[0], T[1]];
+              const bip = el.type === "switch" ? (el.state === "closed" ? "ncs" : "nos") : bipoles[el.type];
+              lines.push(`  \\draw${drawOpt(el)} ${P(a)} to[${bip}] ${P(b)};`);
+            } else if (tripoles[el.type]) {
+              // Drain/source (collector/emitter) sit on the node's vertical
+              // axis, so the node can slide along the app's D-S lead until
+              // the gate/base anchor is level with the app's gate pin.
+              const t = tripoles[el.type];
+              const name = `Q${++nodeCount}`;
+              const { scale } = getDimensionsAndScale(el);
+              const lt = componentData[el.type].terminals.map((q) => ({ x: q.x * scale, y: q.y * scale }));
+              const centreLocal = { x: lt[0].x, y: lt[2].y - t.off[2].y };
+              const centre = localToWorld(el, centreLocal.x, centreLocal.y);
+              const opts = [t.shape, ...(t.extra || []), ...nodeTransform(el, t.inner || [])];
+              const c = colorOf(el);
+              if (c) opts.push(c);
+              lines.push(`  \\draw ${P(centre)} node[${opts.join(", ")}] (${name}) {};`);
+              T.forEach((term, i) => {
+                const aw = localToWorld(el, centreLocal.x + t.off[i].x, centreLocal.y + t.off[i].y);
+                lines.push(`  \\draw${drawOpt(el)} (${name}.${t.anchors[i]}) ${link(el, aw, term)} ${P(term)};`);
+              });
+              if (t.bodyDiode) {
+                // Same filled D* as the other diodes, on the app's rails
+                // (x = 50, y = +/-34 local), cathode toward drain/collector.
+                const q = (lx, ly) => P(localToWorld(el, lx * scale, ly * scale));
+                lines.push(`  {\\ctikzset{diodes/scale=0.5}\\draw${drawOpt(el)} ${q(30, 34)} node[circ, scale=0.5] {} -- ${q(50, 34)} to[D*] ${q(50, -34)} -- ${q(30, -34)} node[circ, scale=0.5] {};}`);
+              }
+            } else if (multipoles[el.type]) {
+              const mp = multipoles[el.type];
+              const isOp = el.type === "opamp";
+              const name = `${isOp ? "U" : "S"}${++nodeCount}`;
+              // SPDT thrown to the lower contact: mirror the node vertically so
+              // the circuitikz lever (always drawn to "out 1") points down.
+              const lower = !isOp && el.state === 2;
+              const anchors = lower ? ["in", "out 2", "out 1"] : mp.anchors;
+              const off = lower
+                ? [mp.off[0], { x: mp.off[2].x, y: -mp.off[2].y }, { x: mp.off[1].x, y: -mp.off[1].y }]
+                : mp.off;
+              const opts = [mp.shape, ...mp.opts, ...nodeTransform(el, lower ? ["yscale=-1"] : [])];
+              const c = colorOf(el);
+              if (c) opts.push(c);
+              lines.push(`  \\draw ${P(el)} node[${opts.join(", ")}] (${name}) {};`);
+              T.forEach((term, i) => {
+                const aw = localToWorld(el, off[i].x, off[i].y);
+                lines.push(`  \\draw${drawOpt(el)} (${name}.${anchors[i]}) ${link(el, aw, term)} ${P(term)};`);
+              });
+            } else if (el.type === "gnd") {
+              const r = -(Number(el.rotation) || 0);
+              const o = ["ground"];
+              if (el.flipV) o.push("yscale=-1");
+              if (Math.abs(r) > 1e-6) o.push(`rotate=${fmtNum(r)}`);
+              const c = colorOf(el);
+              if (c) o.push(c);
+              lines.push(`  \\draw ${P(T[0])} node[${o.join(", ")}] {};`);
+            } else if (el.type === "junction") {
+              lines.push(`  \\draw ${P(el)} node[circ] {};`);
+            } else if (el.type === "open_terminal") {
+              lines.push(`  \\draw ${P(el)} node[ocirc] {};`);
+            } else if (el.type === "wire") {
+              const path = getWirePath(el);
+              if (path.length > 1) lines.push(`  \\draw${drawOpt(el)} ${path.map(P).join(" -- ")};`);
+            } else if (el.type === "path-wire" || el.type === "arrow_marker" || SYMBOL_LIBRARY[el.type]) {
+              // Free-form geometry, and library symbols that have no exact
+              // circuitikz twin: replay the drawing and write plain TikZ
+              // paths, so the figure matches the app symbol exactly.
+              const rec = new VectorRecorder();
+              const savedCtx = ctx;
+              ctx = rec;
+              try { drawElement(el); } finally { ctx = savedCtx; }
+              rec.prims.forEach((p) => {
+                if (p.kind !== "path") return;
+                const parts = [];
+                let open = false;
+                p.segs.forEach((s) => {
+                  if (s[0] === "M") { parts.push(`${open ? " " : ""}(${fmtNum(s[1] * S)},${fmtNum(-s[2] * S)})`); open = true; }
+                  else if (s[0] === "L") parts.push(` -- (${fmtNum(s[1] * S)},${fmtNum(-s[2] * S)})`);
+                  else if (s[0] === "C") parts.push(` .. controls (${fmtNum(s[1] * S)},${fmtNum(-s[2] * S)}) and (${fmtNum(s[3] * S)},${fmtNum(-s[4] * S)}) .. (${fmtNum(s[5] * S)},${fmtNum(-s[6] * S)})`);
+                  else if (s[0] === "Z") parts.push(" -- cycle");
+                });
+                const c = colorOf(el);
+                lines.push(`  \\${p.fill !== undefined ? "fill" : "draw"}${c ? `[${c}]` : ""} ${parts.join("")};`);
+              });
+              rec.prims.forEach((p) => {
+                if (p.kind !== "text") return;
+                const ax = p.m[0] * p.x + p.m[2] * p.y + p.m[4];
+                const ay = p.m[1] * p.x + p.m[3] * p.y + p.m[5];
+                const size = parseCanvasFont(p.font).size;
+                const body = p.text.replace(/~/g, "{\\sim}");
+                const c = colorOf(el);
+                const o = ["inner sep=0pt"];
+                if (c) o.push(c);
+                if (size < 13) o.push("font=\\footnotesize");
+                lines.push(`  \\node[${o.join(", ")}] at (${fmtNum(ax * S)},${fmtNum(-ay * S)}) {$\\mathrm{${body}}$};`);
+              });
+            } else if (el.type === "text") {
+              if (!isTextVisible(el) || !String(el.text || "").trim()) return;
+              const o = [];
+              const c = colorOf(el);
+              if (c) o.push(c);
+              if (/\n/.test(el.text)) o.push("align=center");
+              lines.push(`  \\node${o.length ? `[${o.join(", ")}]` : ""} at ${P(el)} {${latexLabelForTikz(el)}};`);
+            } else if (el.type === "image" && el.latexSource) {
+              const o = [];
+              if (el.rotation) o.push(`rotate=${fmtNum(-el.rotation)}`);
+              const pct = getScalePercent(el);
+              if (pct !== 100) o.push(`scale=${fmtNum(pct / 100)}`, "transform shape");
+              lines.push(`  \\node${o.length ? `[${o.join(", ")}]` : ""} at ${P(el)} {$\\displaystyle ${el.latexSource.replace(/\n/g, " ")}$};`);
+            } else if (el.type === "image") {
+              skipped.push(el.id);
+              lines.push(`  % Raster image (id ${el.id}) at ${P(el)}: add it with \\node at ${P(el)} {\\includegraphics[width=${fmtNum(el.width * S)}cm]{image.png}};`);
+            }
+          });
+          computeJunctionDots().forEach((d) => lines.push(`  \\draw ${P(d)} node[circ] {};`));
+
+          return [
+            "% Generated by Circuit Drafter V1.06",
+            "% Compile with pdflatex. To use inside another document, copy the",
+            "% circuitikz environment and load the same packages there.",
+            "\\documentclass[border=4pt]{standalone}",
+            "\\usepackage{amsmath}",
+            "\\usepackage[american, cute inductors]{circuitikz}",
+            "\\begin{document}",
+            "\\begin{circuitikz}[line cap=round, line join=round]",
+            ...lines,
+            "\\end{circuitikz}",
+            "\\end{document}",
+            "",
+          ].join("\n");
+        }
+
+        /* ---------------- Typst (.typ) ---------------- */
+
+        const TYPST_SYMBOLS = {
+          alpha: "alpha", beta: "beta", gamma: "gamma", Gamma: "Gamma", delta: "delta", Delta: "Delta",
+          epsilon: "epsilon.alt", varepsilon: "epsilon", zeta: "zeta", eta: "eta", theta: "theta", Theta: "Theta",
+          kappa: "kappa", lambda: "lambda", Lambda: "Lambda", mu: "mu", nu: "nu", xi: "xi", pi: "pi", Pi: "Pi",
+          rho: "rho", sigma: "sigma", Sigma: "Sigma", tau: "tau", phi: "phi.alt", varphi: "phi", Phi: "Phi",
+          chi: "chi", psi: "psi", Psi: "Psi", omega: "omega", Omega: "Omega",
+          times: "times", cdot: "dot.op", pm: "plus.minus", mp: "minus.plus", infty: "infinity",
+          circ: "degree", angle: "angle", approx: "approx", le: "<=", leq: "<=", ge: ">=", geq: ">=",
+          ne: "!=", neq: "!=", to: "->", rightarrow: "->", leftarrow: "<-", sum: "sum", int: "integral",
+          partial: "diff", nabla: "nabla", ldots: "dots", cdots: "dots.c",
+        };
+
+        // Converts the app's LaTeX-style labels (V_{in}, \frac{a}{b}, \Omega)
+        // into Typst math. Letter runs of two or more become upright text,
+        // which suits descriptive subscripts such as V_DS or V_in.
+        function latexToTypstMath(src) {
+          const s = String(src || "");
+          let i = 0;
+          const readArg = () => {
+            while (s[i] === " ") i++;
+            if (s[i] === "{") { i++; return seq(true); }
+            if (s[i] === "\\") return command();
+            const c = s[i++];
+            return c === undefined ? "" : atom(c);
+          };
+          const atom = (c) => {
+            if ("/\"#$&;".includes(c)) return "\\" + c;
+            if (c === "~") return " ";
+            // Keep non-ASCII letters (Ω, μ, ...) apart from neighbouring
+            // letters; Typst would otherwise read "kΩ" as one variable name.
+            if (/\p{L}/u.test(c)) return ` ${c} `;
+            return c;
+          };
+          const command = () => {
+            i++; // backslash
+            let name = "";
+            while (i < s.length && /[A-Za-z]/.test(s[i])) name += s[i++];
+            if (!name) {
+              const c = s[i++];
+              if (c === "," || c === ";" || c === ":") return " thin ";
+              if (c === " ") return " space ";
+              if (c === "\\") return " \\ ";
+              return c ? atom(c) : "";
+            }
+            if (name === "frac" || name === "dfrac" || name === "tfrac") { const a = readArg(); const b = readArg(); return ` (${a})/(${b}) `; }
+            if (name === "sqrt") return ` sqrt(${readArg()}) `;
+            if (name === "mathrm" || name === "text" || name === "textrm" || name === "operatorname") return ` upright(${readArg()}) `;
+            if (name === "mathbf") return ` bold(${readArg()}) `;
+            if (name === "dot") return ` dot(${readArg()}) `;
+            if (name === "ddot") return ` dot.double(${readArg()}) `;
+            if (name === "hat") return ` hat(${readArg()}) `;
+            if (name === "bar" || name === "overline") return ` overline(${readArg()}) `;
+            if (name === "vec") return ` arrow(${readArg()}) `;
+            if (name === "left" || name === "right") return "";
+            if (TYPST_SYMBOLS[name]) return ` ${TYPST_SYMBOLS[name]} `;
+            return ` "${name}" `;
+          };
+          const seq = (untilBrace) => {
+            let out = "";
+            while (i < s.length) {
+              const c = s[i];
+              if (c === "}") { i++; if (untilBrace) return out; continue; }
+              if (c === "{") { i++; out += seq(true); continue; }
+              if (c === "_" || c === "^") { i++; out += `${c}(${readArg().trim()})`; continue; }
+              if (c === "\\") { out += command(); continue; }
+              if (/[A-Za-z]/.test(c)) {
+                let run = "";
+                while (i < s.length && /[A-Za-z]/.test(s[i])) run += s[i++];
+                out += run.length > 1 ? `"${run}"` : run;
+                continue;
+              }
+              i++;
+              out += atom(c);
+            }
+            return out;
+          };
+          return seq(false).replace(/\s+/g, " ").trim();
+        }
+
+        function typstString(str) {
+          return '"' + String(str).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n") + '"';
+        }
+
+        function typstColor(c) {
+          const n = normalizeCssColor(c);
+          if (n.startsWith("#")) return `rgb("${n}")`;
+          const m = /rgba?\(([^)]+)\)/.exec(n);
+          if (m) {
+            const [r, g, b, a] = m[1].split(",").map((v) => parseFloat(v));
+            return `rgb(${r}, ${g}, ${b}, ${fmtNum((a ?? 1) * 100, 1)}%)`;
+          }
+          return "black";
+        }
+
+        function buildTypstString() {
+          const rec = recordDrawing({ textAsLabels: true, imagesAsItems: true });
+          if (!rec) return null;
+          const k = 0.75; // pt per canvas px (CSS pixel)
+          const L = (v) => `${fmtNum(v * k, 2)}pt`;
+          const pt = (x, y) => `(${L(x)}, ${L(y)})`;
+          const body = [];
+
+          rec.prims.forEach((p) => {
+            if (p.kind !== "path") return;
+            const comps = [];
+            p.segs.forEach((s) => {
+              if (s[0] === "M") comps.push(`curve.move(${pt(s[1], s[2])})`);
+              else if (s[0] === "L") comps.push(`curve.line(${pt(s[1], s[2])})`);
+              else if (s[0] === "C") comps.push(`curve.cubic(${pt(s[1], s[2])}, ${pt(s[3], s[4])}, ${pt(s[5], s[6])})`);
+              else if (s[0] === "Z") comps.push(`curve.close()`);
+            });
+            if (!comps.length) return;
+            let style;
+            if (p.fill !== undefined) {
+              style = `fill: ${typstColor(p.fill)}, stroke: none`;
+            } else {
+              const dash = p.dash && p.dash.length ? `, dash: (${p.dash.map((v) => L(v)).join(", ")},)` : "";
+              style = `stroke: (paint: ${typstColor(p.stroke)}, thickness: ${L(p.width)} * stroke-scale, cap: "${p.cap === "butt" ? "butt" : p.cap}", join: "${p.join}"${dash})`;
+            }
+            body.push(`  place(curve(${style}, ${comps.join(", ")}))`);
+          });
+
+          rec.prims.forEach((p) => {
+            if (p.kind !== "text") return;
+            const ax = p.m[0] * p.x + p.m[2] * p.y + p.m[4];
+            const ay = p.m[1] * p.x + p.m[3] * p.y + p.m[5];
+            const sf = Math.sqrt(Math.abs(p.m[0] * p.m[3] - p.m[1] * p.m[2])) || 1;
+            const size = parseCanvasFont(p.font).size * sf;
+            body.push(`  place(center + horizon, dx: ${L(ax - rec.W / 2)}, dy: ${L(ay - rec.H / 2)}, text(size: ${L(size)}, fill: ${typstColor(p.fill)}, ${typstString(p.text)}))`);
+          });
+
+          const center = (x, y, content) =>
+            `  place(center + horizon, dx: ${L(x + rec.ox - rec.W / 2)}, dy: ${L(y + rec.oy - rec.H / 2)}, ${content})`;
+
+          rec.images.forEach((el) => {
+            let content;
+            if (el.latexSource && /^data:image\/svg\+xml/.test(el.src || "")) {
+              const svg = decodeURIComponent(String(el.src).slice(String(el.src).indexOf(",") + 1));
+              content = `image(bytes(${typstString(svg)}), format: "svg", width: ${L(el.width)}, height: ${L(el.height)})`;
+              body.push(`  // Equation: ${el.latexSource.replace(/\s+/g, " ")}`);
+            } else {
+              body.push(`  // Raster image (id ${el.id}) omitted. Replace the box below with image("your-file.png", width: ${L(el.width)}).`);
+              content = `box(width: ${L(el.width)}, height: ${L(el.height)}, stroke: (dash: "dashed", paint: gray))`;
+            }
+            if (el.flipH || el.flipV) content = `scale(x: ${el.flipH ? -100 : 100}%, y: ${el.flipV ? -100 : 100}%, reflow: true, ${content})`;
+            if (el.rotation) content = `rotate(${fmtNum(el.rotation)}deg, reflow: true, ${content})`;
+            body.push(center(el.x, el.y, content));
+          });
+
+          rec.labels.forEach((el) => {
+            const italic = el.isItalic ?? true;
+            const lines = String(el.text).split(/\n/).filter((l) => l.trim());
+            const maths = lines.map((l) => {
+              const m = latexToTypstMath(l);
+              return `$${italic ? m : `upright(${m})`}$`;
+            });
+            let content = maths.length === 1 ? maths[0] : `stack(dir: ttb, spacing: 0.35em, ${maths.join(", ")})`;
+            const c = el.color && el.color !== "black" ? colorToCss(el.color) : null;
+            content = c ? `text(fill: ${typstColor(c)})[#${content}]` : `[#${content}]`;
+            body.push(center(el.x, el.y, content));
+          });
+
+          return [
+            "// Generated by Circuit Drafter V1.06",
+            "// Native Typst drawing, no packages needed. Labels are typeset as Typst",
+            "// math in your document font; equations keep their MathJax rendering.",
+            "// Usage: #import \"circuit.typ\": circuit-figure",
+            "//        #figure(circuit-figure(), caption: [...])",
+            "",
+            `#let circuit-figure(label-size: 12pt, stroke-scale: 1.0) = box(width: ${L(rec.W)}, height: ${L(rec.H)}, {`,
+            "  set text(size: label-size)",
+            ...body,
+            "})",
+            "",
+            "#set page(width: auto, height: auto, margin: 4pt)",
+            "#circuit-figure()",
+            "",
+          ].join("\n");
+        }
+
+        /* ---------------- Save / Export dialog ---------------- */
+
+        const exportModal = document.getElementById("exportModal");
+        const exportFilenameInput = document.getElementById("export-filename");
+        const exportPngScaleInput = document.getElementById("export-png-scale");
+        const exportTransparentCheckbox = document.getElementById("export-transparent");
+        const exportStatus = document.getElementById("export-status");
+
+        function openExportModal() {
+          exportStatus.textContent = "";
+          exportModal.style.display = "flex";
+        }
+        function closeExportModal() {
+          exportModal.style.display = "none";
+        }
+        function exportBaseName() {
+          return (exportFilenameInput.value || "circuit").trim().replace(/\.(json|png|svg|tex|typ)$/i, "") || "circuit";
+        }
+
+        function runExport(kind) {
+          const base = exportBaseName();
+          const transparent = exportTransparentCheckbox.checked;
+          try {
+            if (kind === "json") saveCircuit(`${base}.json`);
+            else if (kind === "png") exportCircuit(parseFloat(exportPngScaleInput.value) || 2, transparent, `${base}.png`);
+            else if (kind === "svg") exportSvg(`${base}.svg`, transparent ? null : "#ffffff");
+            else if (kind === "tex") {
+              if (!calculateBoundingBox()) { alert("Canvas is empty!"); return; }
+              downloadBlob(`${base}.tex`, new Blob([buildCircuitikzString()], { type: "text/x-tex" }));
+            } else if (kind === "typ") {
+              const typ = buildTypstString();
+              if (!typ) { alert("Canvas is empty!"); return; }
+              downloadBlob(`${base}.typ`, new Blob([typ], { type: "text/plain" }));
+            }
+            exportStatus.textContent = `Saved ${base}.${kind}`;
+          } catch (err) {
+            console.error(err);
+            exportStatus.textContent = `Export failed: ${err.message || err}`;
+          }
+        }
+
+        exportModal.addEventListener("click", (e) => {
+          if (e.target === exportModal) closeExportModal();
+          const btn = e.target.closest("[data-export]");
+          if (btn) runExport(btn.dataset.export);
+        });
+        document.getElementById("exportModalClose").addEventListener("click", closeExportModal);
+        document.getElementById("export-close-btn").addEventListener("click", closeExportModal);
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && exportModal.style.display === "flex") closeExportModal();
+        });
+
+        function exportCircuit(scaleArg, transparent = false, filename = "circuit-diagram.png") {
           selectedElements = [];
           redrawCanvas();
-          const scaleFactorStr = prompt(
-            "Enter resolution scale factor for PNG (e.g., 2 for 2x resolution):",
-            "2"
-          );
-          const scaleFactor = parseFloat(scaleFactorStr);
+          const scaleFactor = scaleArg !== undefined
+            ? Number(scaleArg)
+            : parseFloat(prompt("Enter resolution scale factor for PNG (e.g., 2 for 2x resolution):", "2"));
           if (isNaN(scaleFactor) || scaleFactor <= 0) {
             alert("Invalid scale factor.");
             return;
@@ -8190,8 +9646,10 @@ I_0, & 0\le t<T_1 \\
           const originalCtx = ctx;
           ctx = exportCtx;
           ctx.save();
-          ctx.fillStyle = "white";
-          ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+          if (!transparent) {
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+          }
           ctx.scale(scaleFactor, scaleFactor);
           ctx.translate(-bounds.minX + padding, -bounds.minY + padding);
           circuitElements.forEach((el) => drawElement(el));
@@ -8199,11 +9657,12 @@ I_0, & 0\le t<T_1 \\
           ctx.restore();
           ctx = originalCtx;
           const link = document.createElement("a");
-          link.download = "circuit-diagram.png";
+          link.download = filename;
           link.href = exportCanvas.toDataURL("image/png");
           link.click();
         }
 
+        buildLibraryIcons();
         syncCanvasSize();
         viewport = { x: 80, y: 80, zoom: 1 };
         saveState();
