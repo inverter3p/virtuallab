@@ -2793,6 +2793,8 @@
        *   - Block, integrator, gain and summing junction take the same six
        *     Style swatches as In/Out tags (line colour + pale fill), kept in
        *     every export.
+       *   - Fix: scrolling inside the Power system menu (or the page) no longer
+       *     collapses its grid to a single column.
       * Circuit Drafter - V2.07 (Date: 2026-12-14)
        *   - PCB dialog (toolbar chip button): every board part in a table with
        *     its KiCad footprint (58 built-in THT and SMD footprints from the
@@ -5536,6 +5538,9 @@ I_0, & 0\le t<T_1 \\
             return clone;
           }
 
+          // V2.08: width chosen when the menu opened; scroll/resize reuse it
+          // so the grouped power-system grid does not fall back to one column.
+          let portalPreferredWidth = null;
           function openDropdown(dropdown) {
             const trigger = dropdown.querySelector(".dropdown-trigger");
             const menu = dropdown.querySelector(".dropdown-content");
@@ -5563,6 +5568,7 @@ I_0, & 0\le t<T_1 \\
               ? Math.min(window.innerWidth - 16, Math.max(72, originalButtons.length * 56 + 22))
               : null;
 
+            portalPreferredWidth = preferredWidth;
             backdrop.classList.add("open");
             portal.classList.add("open");
             portal.setAttribute("aria-hidden", "false");
@@ -5668,15 +5674,23 @@ I_0, & 0\le t<T_1 \\
             if (e.key === "Escape") closeAllDropdowns();
           });
 
-          const reposition = () => {
+          const reposition = (e) => {
             if (!activeDropdown || !portal.classList.contains("open")) return;
+            // Scrolling inside the menu itself must not re-lay it out.
+            if (e && e.type === "scroll" && e.target instanceof Node && portal.contains(e.target)) return;
             const trigger = activeDropdown.querySelector(".dropdown-trigger");
             if (!trigger) return;
+            const grouped = portal.classList.contains("cd-grouped");
             const coarseOrNarrow = window.matchMedia("(max-width: 900px), (hover: none), (pointer: coarse)").matches;
             const count = portal.querySelectorAll("button").length;
-            const preferredWidth = coarseOrNarrow
+            const preferredWidth = grouped
+              ? Math.min(window.innerWidth - 16, 6 * 48 + 5 * 7 + 20)
+              : e && e.type === "scroll"
+              ? portalPreferredWidth
+              : coarseOrNarrow
               ? Math.min(window.innerWidth - 16, Math.max(72, count * 56 + 22))
               : null;
+            portalPreferredWidth = preferredWidth;
             positionPortal(trigger, preferredWidth);
           };
           window.addEventListener("resize", reposition);
