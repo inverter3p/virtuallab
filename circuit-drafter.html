@@ -1765,6 +1765,8 @@
         color: #343a40;
       }
       .export-card:hover { border-color: #007bff; background: #f5f9ff; }
+      .export-card.selected { border-color: #007bff; background: #e7f1ff; box-shadow: 0 0 0 2px #007bff inset; }
+      #export-ok-btn:disabled { opacity: 0.45; cursor: not-allowed; }
       .export-card strong { font-size: 0.95rem; }
       .export-card span { font-size: 0.78rem; color: #6c757d; line-height: 1.3; }
       .export-options {
@@ -2742,6 +2744,7 @@
       <div class="modal-content">
         <span class="modal-close" id="exportModalClose">&times;</span>
         <h3>Save / Export</h3>
+        <p class="inspector-muted" style="margin:2px 0 0">Pick a format, then press Save.</p>
         <label class="quick-edit-row full export-name-row">
           <span>File name</span>
           <input id="export-filename" type="text" value="circuit" spellcheck="false" />
@@ -2771,8 +2774,9 @@
           <label><input id="export-transparent" type="checkbox" /> Transparent background (PNG, SVG)</label>
         </div>
         <div id="export-status" aria-live="polite"></div>
-        <div class="modal-actions">
-          <button id="export-close-btn" class="modal-button secondary" type="button">Close</button>
+        <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px">
+          <button id="export-close-btn" class="modal-button secondary" type="button">Cancel</button>
+          <button id="export-ok-btn" class="modal-button primary" type="button" disabled>Save</button>
         </div>
       </div>
     </div>
@@ -2793,6 +2797,9 @@
        *   - Block, integrator, gain and summing junction take the same six
        *     Style swatches as In/Out tags (line colour + pale fill), kept in
        *     every export.
+       *   - Save / Export: clicking a format selects it; "Save" confirms
+       *     (Enter in the file name, or double-click a format, also saves),
+       *     "Cancel" closes without saving. The last format is remembered.
        *   - Fix: scrolling inside the Power system menu (or the page) no longer
        *     collapses its grid to a single column.
       * Circuit Drafter - V2.07 (Date: 2026-12-14)
@@ -11860,8 +11867,20 @@ I_0, & 0\le t<T_1 \\
         const exportTransparentCheckbox = document.getElementById("export-transparent");
         const exportStatus = document.getElementById("export-status");
 
+        // V2.08: choosing a format only selects it; Save confirms, Cancel closes.
+        const exportOkBtn = document.getElementById("export-ok-btn");
+        const EXPORT_EXT = { json: "Project (.json)", svg: "SVG", tex: "circuitikz (.tex)", typ: "Typst (.typ)", png: "PNG", net: "KiCad netlist (.net)" };
+        let exportKind = null;
+        try { exportKind = localStorage.getItem("circuitDrafter.exportKind"); } catch (_) {}
+        function selectExportKind(kind) {
+          exportKind = EXPORT_EXT[kind] ? kind : null;
+          exportModal.querySelectorAll("[data-export]").forEach((b) => b.classList.toggle("selected", b.dataset.export === exportKind));
+          exportOkBtn.disabled = !exportKind;
+          exportOkBtn.textContent = exportKind ? `Save ${EXPORT_EXT[exportKind]}` : "Save";
+        }
         function openExportModal() {
           exportStatus.textContent = "";
+          selectExportKind(exportKind);
           exportModal.style.display = "flex";
         }
         function closeExportModal() {
@@ -11891,6 +11910,7 @@ I_0, & 0\le t<T_1 \\
               downloadBlob(`${base}.typ`, new Blob([typ], { type: "text/plain" }));
             }
             exportStatus.textContent = `Saved ${base}.${kind}`;
+            return true;
           } catch (err) {
             console.error(err);
             exportStatus.textContent = `Export failed: ${err.message || err}`;
@@ -11900,7 +11920,21 @@ I_0, & 0\le t<T_1 \\
         exportModal.addEventListener("click", (e) => {
           if (e.target === exportModal) closeExportModal();
           const btn = e.target.closest("[data-export]");
-          if (btn) runExport(btn.dataset.export);
+          if (btn) selectExportKind(btn.dataset.export);
+        });
+        // Double-click a format = choose and save in one go.
+        exportModal.addEventListener("dblclick", (e) => {
+          const btn = e.target.closest("[data-export]");
+          if (btn) { selectExportKind(btn.dataset.export); confirmExport(); }
+        });
+        function confirmExport() {
+          if (!exportKind) return;
+          try { localStorage.setItem("circuitDrafter.exportKind", exportKind); } catch (_) {}
+          if (runExport(exportKind)) closeExportModal();
+        }
+        exportOkBtn.addEventListener("click", confirmExport);
+        exportFilenameInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); confirmExport(); }
         });
         document.getElementById("exportModalClose").addEventListener("click", closeExportModal);
         document.getElementById("export-close-btn").addEventListener("click", closeExportModal);
